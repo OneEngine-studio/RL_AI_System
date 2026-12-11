@@ -1,0 +1,6 @@
+# Python 3.10.x only (mlagents requirement). Setup:
+#   uv venv --python 3.10.12 .venv
+#   uv pip install --python .venv/Scripts/python.exe -r Assets/AI_system_oneEngine/Training~/requirements.txt
+mlagents==1.1.0
+# mlagents still imports pkg_resources, which setuptools 81+ removed
+setuptools<81
