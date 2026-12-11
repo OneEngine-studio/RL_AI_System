@@ -66,7 +66,13 @@ namespace OneEngine.HybridAI.Editor
                 Handles.DrawWireDisc(bb.InvestigatePoint, Vector3.up, 0.5f);
                 Handles.DrawDottedLine(brain.Position, bb.InvestigatePoint, 4f);
             }
-            if (bb.Tactic == TacticType.Engage)
+            if (selected) DrawQueryHeatmap(brain);
+            if (bb.InCover)
+            {
+                Handles.color = Color.green;
+                Handles.DrawWireDisc(brain.Position + Vector3.up * 0.05f, Vector3.up, 0.6f);
+            }
+            if (AIBrain.IsCombat(bb.Tactic))
             {
                 Handles.color = Color.cyan;
                 Handles.DrawWireDisc(bb.MoveGoal, Vector3.up, bb.LeashRadius);
@@ -74,6 +80,22 @@ namespace OneEngine.HybridAI.Editor
                 Handles.DrawLine(eye, brain.LastAimPoint);
                 Handles.SphereHandleCap(0, brain.LastAimPoint, Quaternion.identity, 0.15f, EventType.Repaint);
             }
+        }
+
+        /// <summary>Last position query: red (bad) to green (good) per candidate, the winner ringed in white.</summary>
+        static void DrawQueryHeatmap(AIBrain brain)
+        {
+            var q = brain.LastQuery;
+            for (int i = 0; i < q.Count; i++)
+            {
+                var c = q[i];
+                Handles.color = c.Score < 0f ? new Color(0.3f, 0.3f, 0.3f, 0.6f) : Color.Lerp(Color.red, Color.green, c.Score);
+                Handles.SphereHandleCap(0, c.Position + Vector3.up * 0.1f, Quaternion.identity, 0.25f, EventType.Repaint);
+            }
+            if (q.Count == 0) return;
+            Handles.color = Color.white;
+            Handles.DrawWireDisc(q[0].Position + Vector3.up * 0.1f, Vector3.up, 0.4f);
+            Handles.Label(q[0].Position + Vector3.up * 0.6f, q[0].Score.ToString("0.00"));
         }
 
         static void DrawSounds()

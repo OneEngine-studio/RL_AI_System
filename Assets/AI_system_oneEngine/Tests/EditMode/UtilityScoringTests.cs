@@ -53,15 +53,44 @@ namespace OneEngine.HybridAI.Tests
             Assert.AreEqual(1, UtilityScoring.Pick(defs, new FakeContext(), 0, 1.1f));
         }
 
-        [Test]
-        public void DefaultArchetype_EngagesWhenDetected_InvestigatesWhenOnlyHeard()
+        static TacticType PickDefault(FakeContext ctx)
         {
             var tactics = EnemyArchetype.DefaultTactics();
-            var heard = new FakeContext { Values = { [ConsiderationInput.HasInvestigatePoint] = 1f } };
-            Assert.AreEqual(TacticType.Investigate, tactics[UtilityScoring.Pick(tactics, heard, -1, 1f)].Tactic);
-            var seen = new FakeContext { Values = { [ConsiderationInput.TargetDetected] = 1f, [ConsiderationInput.TimeSinceSeen] = 0f, [ConsiderationInput.HasInvestigatePoint] = 1f } };
-            Assert.AreEqual(TacticType.Engage, tactics[UtilityScoring.Pick(tactics, seen, -1, 1f)].Tactic);
-            Assert.AreEqual(TacticType.Patrol, tactics[UtilityScoring.Pick(tactics, new FakeContext(), -1, 1f)].Tactic);
+            return tactics[UtilityScoring.Pick(tactics, ctx, -1, 1f)].Tactic;
         }
+
+        static FakeContext Healthy(params (ConsiderationInput, float)[] values)
+        {
+            var ctx = new FakeContext { Values = { [ConsiderationInput.Health] = 1f, [ConsiderationInput.AmmoFraction] = 1f, [ConsiderationInput.FlankCooldown] = 1f } };
+            foreach (var (i, v) in values) ctx.Values[i] = v;
+            return ctx;
+        }
+
+        [Test] public void Default_PatrolsWhenNothingIsGoingOn() => Assert.AreEqual(TacticType.Patrol, PickDefault(Healthy()));
+
+        [Test]
+        public void Default_InvestigatesWhenOnlyHeard() =>
+            Assert.AreEqual(TacticType.Investigate, PickDefault(Healthy((ConsiderationInput.HasInvestigatePoint, 1f))));
+
+        [Test]
+        public void Default_EngagesInOpen_TakesCoverWhenAvailable()
+        {
+            var seen = new[] { (ConsiderationInput.TargetDetected, 1f), (ConsiderationInput.TargetVisible, 1f), (ConsiderationInput.TimeSinceSeen, 0f) };
+            Assert.AreEqual(TacticType.Engage, PickDefault(Healthy(seen)));
+            var withCover = new List<(ConsiderationInput, float)>(seen) { (ConsiderationInput.CoverAvailable, 1f) };
+            Assert.AreEqual(TacticType.HoldCover, PickDefault(Healthy(withCover.ToArray())));
+        }
+
+        [Test]
+        public void Default_SuppressesJustAfterLosingSight_ThenFlanks()
+        {
+            Assert.AreEqual(TacticType.Suppress, PickDefault(Healthy((ConsiderationInput.TargetDetected, 1f), (ConsiderationInput.TimeSinceSeen, 0.15f))));
+            Assert.AreEqual(TacticType.Flank, PickDefault(Healthy((ConsiderationInput.TargetDetected, 1f), (ConsiderationInput.TimeSinceSeen, 0.5f))));
+        }
+
+        [Test]
+        public void Default_RetreatsWhenHurt() =>
+            Assert.AreEqual(TacticType.Retreat, PickDefault(Healthy((ConsiderationInput.TargetDetected, 1f), (ConsiderationInput.TargetVisible, 1f),
+                                                                    (ConsiderationInput.CoverAvailable, 1f), (ConsiderationInput.Health, 0.2f))));
     }
 }

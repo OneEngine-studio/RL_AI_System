@@ -25,6 +25,22 @@ namespace OneEngine.HybridAI
         [Tooltip("Radius around the tactic's move goal inside which the micro layer strafes freely.")]
         [Min(0.5f)] public float LeashRadius = 2f;
 
+        [Header("Positioning (Environment Query)")]
+        public PositionQuery CoverQuery = new PositionQuery();
+        public PositionQuery FlankQuery = new PositionQuery
+        {
+            UseCoverNodes = true, UseOpenRing = true, SearchRadius = 20f, RingRadius = 9f,
+            Protection = 0.5f, LineOfSight = 1f, TargetDistance = 0.5f, TravelCost = 0.3f, FlankAngle = 2f, Danger = 1f,
+            PreferredTargetDistance = 8f, MinTargetDistance = 4f,
+        };
+        public PositionQuery RetreatQuery = new PositionQuery
+        {
+            UseCoverNodes = true, SearchRadius = 20f,
+            Protection = 2f, LineOfSight = 0f, TargetDistance = 1f, TravelCost = 0.3f, Danger = 1.5f,
+            PreferredTargetDistance = 25f, MinTargetDistance = 8f,
+        };
+        [Min(0f)] public float FlankCooldownSeconds = 12f;
+
         [Header("Awareness")]
         public PerceptionSettings Perception = new PerceptionSettings();
         [Tooltip("Seconds without sight before a detected target is forgotten.")]
@@ -40,27 +56,44 @@ namespace OneEngine.HybridAI
 
         public static List<TacticDefinition> DefaultTactics()
         {
-            var yesNo = AnimationCurve.Linear(0f, 0f, 1f, 1f);
-            // Full score until 60% of memory time has passed, then fades to 0.
-            var recent = new AnimationCurve(new Keyframe(0f, 1f, 0f, 0f), new Keyframe(0.6f, 1f, 0f, 0f), new Keyframe(1f, 0f, 0f, 0f));
+            var yes = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+            var no = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+            // Inputs normalised by MemorySeconds (default 8 s), so 0.3 = 2.4 s.
+            var recent = Curve((0f, 1f), (0.6f, 1f), (1f, 0f));
+            var justLost = Curve((0f, 0f), (0.04f, 1f), (0.3f, 1f), (0.38f, 0f));   // ~0.3-2.4 s after losing sight
+            var lostAWhile = Curve((0f, 0f), (0.3f, 0f), (0.36f, 1f), (0.65f, 1f), (0.72f, 0f)); // ~2.9-5.2 s
+            var healthy = Curve((0f, 0f), (0.45f, 0f), (0.6f, 1f), (1f, 1f));
+            var hurt = Curve((0f, 1f), (0.3f, 1f), (0.45f, 0f), (1f, 0f));
+            var ammoOk = Curve((0f, 0f), (0.25f, 0f), (0.35f, 1f), (1f, 1f));
+
+            TacticDefinition Def(TacticType t, float w, params (ConsiderationInput, AnimationCurve)[] cs)
+            {
+                var d = new TacticDefinition { Tactic = t, Weight = w };
+                foreach (var (input, curve) in cs) d.Considerations.Add(new Consideration(input, curve));
+                return d;
+            }
+
             return new List<TacticDefinition>
             {
-                new TacticDefinition { Tactic = TacticType.Patrol, Weight = 0.2f }, // baseline when nothing else scores
-                new TacticDefinition
-                {
-                    Tactic = TacticType.Investigate, Weight = 0.6f,
-                    Considerations = { new Consideration(ConsiderationInput.HasInvestigatePoint, yesNo) },
-                },
-                new TacticDefinition
-                {
-                    Tactic = TacticType.Engage, Weight = 1f,
-                    Considerations =
-                    {
-                        new Consideration(ConsiderationInput.TargetDetected, yesNo),
-                        new Consideration(ConsiderationInput.TimeSinceSeen, recent),
-                    },
-                },
+                Def(TacticType.Patrol, 0.2f), // baseline when nothing else scores
+                Def(TacticType.Investigate, 0.6f, (ConsiderationInput.HasInvestigatePoint, yes)),
+                Def(TacticType.Engage, 1f, (ConsiderationInput.TargetDetected, yes), (ConsiderationInput.TimeSinceSeen, recent)),
+                Def(TacticType.HoldCover, 1.1f, (ConsiderationInput.TargetDetected, yes), (ConsiderationInput.TimeSinceSeen, recent),
+                    (ConsiderationInput.CoverAvailable, yes)),
+                Def(TacticType.Suppress, 1.4f, (ConsiderationInput.TargetDetected, yes), (ConsiderationInput.TargetVisible, no),
+                    (ConsiderationInput.TimeSinceSeen, justLost), (ConsiderationInput.AmmoFraction, ammoOk), (ConsiderationInput.InCover, no)),
+                Def(TacticType.Flank, 1.5f, (ConsiderationInput.TargetDetected, yes), (ConsiderationInput.TargetVisible, no),
+                    (ConsiderationInput.TimeSinceSeen, lostAWhile), (ConsiderationInput.FlankCooldown, yes), (ConsiderationInput.Health, healthy)),
+                Def(TacticType.Retreat, 2f, (ConsiderationInput.TargetDetected, yes), (ConsiderationInput.Health, hurt),
+                    (ConsiderationInput.TimeSinceSeen, recent)),
             };
+        }
+
+        static AnimationCurve Curve(params (float t, float v)[] keys)
+        {
+            var c = new AnimationCurve();
+            foreach (var (t, v) in keys) c.AddKey(new Keyframe(t, v, 0f, 0f)); // flat tangents: eased steps, no overshoot
+            return c;
         }
     }
 }

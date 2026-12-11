@@ -37,6 +37,7 @@ namespace OneEngine.HybridAI
 
         internal float NextPerceptionTime;
         float nextUtilityTime, nextDecisionTime;
+        bool coverNearby;
 
         /// <summary>Assigned archetype, or a shared default so an unconfigured brain still works.</summary>
         public EnemyArchetype Archetype
@@ -59,6 +60,14 @@ namespace OneEngine.HybridAI
         public Vector3 LastAimPoint { get; private set; }
         /// <summary>Latest raw utility score per archetype tactic (debug views).</summary>
         public float[] TacticScores { get; private set; } = Array.Empty<float>();
+        /// <summary>Every candidate of the most recent position query, best first (debug heatmap).</summary>
+        public List<QueryCandidate> LastQuery { get; } = new List<QueryCandidate>();
+
+        /// <summary>Raised when the utility layer switches tactic (callouts, analytics, debugging).</summary>
+        public event Action<AIBrain, TacticType> TacticChanged;
+
+        /// <summary>Tactics after Investigate are fights: the micro layer aims and shoots.</summary>
+        public static bool IsCombat(TacticType t) => t >= TacticType.Engage;
 
         /// <summary>Micro combat layer. Defaults to <see cref="ScriptedMicroPolicy"/>; an RL agent replaces it.</summary>
         public IMicroPolicy MicroPolicy
@@ -118,10 +127,13 @@ namespace OneEngine.HybridAI
         internal void ManagerTick(float now, float dt)
         {
             if (Health != null && Health.IsDead) { Die(); return; }
+            Blackboard.Suppression = Mathf.Max(0f, Blackboard.Suppression - dt * 0.35f);
 
             if (now >= nextUtilityTime)
             {
                 nextUtilityTime = now + Archetype.UtilityInterval;
+                var registry = CoverRegistry.Active;
+                coverNearby = registry != null && registry.AnyWithin(Position, Archetype.CoverQuery.SearchRadius);
                 int pick = UtilityScoring.Pick(Archetype.Tactics, this, tacticIndex, Archetype.TacticInertia, TacticScores);
                 if (pick != tacticIndex && (tacticIndex < 0 || now - tacticStartTime >= Archetype.MinCommitTime))
                     SwitchTactic(pick, now);
@@ -132,7 +144,7 @@ namespace OneEngine.HybridAI
             if (now >= nextDecisionTime)
             {
                 nextDecisionTime = now + Archetype.DecisionInterval;
-                LastCommand = Blackboard.Tactic == TacticType.Engage
+                LastCommand = IsCombat(Blackboard.Tactic)
                     ? microPolicy.Decide(new MicroContext(Blackboard, Position, transform.forward, Health?.Health01 ?? 1f, Weapon, Archetype, now))
                     : default;
             }
@@ -148,26 +160,33 @@ namespace OneEngine.HybridAI
             tacticIndex = index;
             tacticStartTime = now;
             var tactic = Archetype.Tactics[index].Tactic;
-            Blackboard.Tactic = tactic;
-            Blackboard.FireAllowed = false;
+            var bb = Blackboard;
+            bb.Tactic = tactic;
+            bb.FireAllowed = bb.SuppressFire = bb.HoldPosition = bb.WantsCrouch = bb.InCover = false;
+            bb.CoverIndex = -1;
+            if (CoverRegistry.Active != null) CoverRegistry.Active.Release(this);
             if (!trees.TryGetValue(tactic, out activeTree))
                 Debug.LogWarning($"{name}: no behaviour tree for tactic {tactic}.", this);
+            TacticChanged?.Invoke(this, tactic);
         }
 
         void ApplyMicro()
         {
             var bb = Blackboard;
             var a = Archetype;
-            if (bb.Tactic != TacticType.Engage || bb.Target == null)
+            if (!IsCombat(bb.Tactic) || bb.Target == null)
             {
                 if (bb.TargetVisible) Controller.AimAt(bb.Target.AimPoint, a.TurnRate * 0.5f);
                 return;
             }
 
             var cmd = LastCommand;
-            if (FlatDistance(Position, bb.MoveGoal) > bb.LeashRadius) Controller.MoveTo(bb.MoveGoal, a.RunSpeed);
+            if (bb.HoldPosition || FlatDistance(Position, bb.MoveGoal) > bb.LeashRadius) Controller.MoveTo(bb.MoveGoal, a.RunSpeed);
             else Controller.SetLocalMove(cmd.LocalMove, a.StrafeSpeed);
-            Controller.SetCrouch(cmd.Crouch);
+            Controller.SetCrouch(bb.WantsCrouch || cmd.Crouch);
+
+            bool canShoot = bb.FireAllowed && (bb.TargetVisible || bb.SuppressFire);
+            if (!canShoot && !bb.TargetVisible) return; // running somewhere unseen: face the way we move
 
             Vector3 origin = muzzle != null ? muzzle.position : EyePosition;
             Vector3 targetPos = bb.TargetVisible ? bb.Target.AimPoint : bb.LastKnownPosition;
@@ -183,11 +202,20 @@ namespace OneEngine.HybridAI
                 Weapon.Reload();
                 cmd.Reload = false;
             }
-            if (cmd.Fire != FireMode.None && bb.FireAllowed && bb.TargetVisible && muzzle != null
+            if (cmd.Fire != FireMode.None && canShoot && muzzle != null
                 && Vector3.Angle(muzzle.forward, aim - origin) <= a.FireConeDegrees
                 && Weapon.TryFire(cmd.Fire))
                 cmd.Fire = FireMode.None; // one trigger pull per decision
             LastCommand = cmd;
+        }
+
+        /// <summary>Runs a position query against the current target. Results also go to <see cref="LastQuery"/>.</summary>
+        public bool FindPosition(PositionQuery query, out QueryCandidate best)
+        {
+            var bb = Blackboard;
+            var target = PerceptionSystem.IsAlive(bb.Target) ? bb.Target : null;
+            Vector3 look = target != null ? target.LookDirection : Position - bb.LastKnownPosition;
+            return EnvironmentQuery.FindBest(this, query, target, bb.LastKnownPosition, look, LastQuery, out best);
         }
 
         void OnDamaged(DamageInfo info)
@@ -195,6 +223,8 @@ namespace OneEngine.HybridAI
             var bb = Blackboard;
             bb.LastDamagedTime = Time.time;
             bb.LastHitDirection = -info.Direction;
+            bb.Suppression = Mathf.Min(1f, bb.Suppression + 0.3f);
+            DangerMap.Add(Position, 0.3f);
             var shooter = info.Instigator != null ? info.Instigator.GetComponentInParent<ITargetable>() : null;
             if (shooter != null) Perceiver.ForceDetect(shooter, info.Instigator.transform.position, Time.time);
             else { bb.HasInvestigatePoint = true; bb.InvestigatePoint = Position - info.Direction * 5f; }
@@ -204,6 +234,7 @@ namespace OneEngine.HybridAI
         {
             if (dead) return;
             dead = true;
+            if (CoverRegistry.Active != null) CoverRegistry.Active.Release(this);
             Controller.Stop();
             if (Controller is Behaviour body) body.enabled = false;
             if (TryGetComponent(out NavMeshAgent agent)) agent.enabled = false;
@@ -229,6 +260,11 @@ namespace OneEngine.HybridAI
                 case ConsiderationInput.TargetDistance:
                     return bb.Target == null ? 1f
                         : Mathf.Clamp01(Vector3.Distance(Position, bb.LastKnownPosition) / Mathf.Max(0.01f, Archetype.Perception.SightRange));
+                case ConsiderationInput.CoverAvailable: return coverNearby ? 1f : 0f;
+                case ConsiderationInput.FlankCooldown:
+                    return Mathf.Clamp01((Time.time - bb.LastFlankTime) / Mathf.Max(0.01f, Archetype.FlankCooldownSeconds));
+                case ConsiderationInput.Suppression: return bb.Suppression;
+                case ConsiderationInput.InCover: return bb.InCover ? 1f : 0f;
                 default: return 0f;
             }
         }

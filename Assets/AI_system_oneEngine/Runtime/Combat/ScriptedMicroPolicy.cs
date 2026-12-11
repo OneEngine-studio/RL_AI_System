@@ -33,15 +33,18 @@ namespace OneEngine.HybridAI
             }
             // The body turns to face the aim point, so local forward is roughly towards the target.
             float rangeError = (dist - a.PreferredRange) / Mathf.Max(1f, a.PreferredRange);
-            cmd.LocalMove = new Vector2(bb.TargetVisible ? strafeDir : 0f, Mathf.Clamp(rangeError, -1f, 1f) * 0.6f);
+            cmd.LocalMove = bb.HoldPosition ? Vector2.zero
+                : new Vector2(bb.TargetVisible ? strafeDir : 0f, Mathf.Clamp(rangeError, -1f, 1f) * 0.6f);
 
             var w = ctx.Weapon;
             if (w != null)
             {
                 bool empty = w.Ammo <= 0;
-                cmd.Reload = !w.IsReloading && (empty || (!bb.TargetVisible && w.Ammo < w.MagSize / 2));
-                if (bb.TargetVisible && bb.FireAllowed && !empty && !w.IsReloading && dist <= a.MaxEngageRange)
-                    cmd.Fire = dist > a.PreferredRange ? FireMode.Tap : FireMode.Burst;
+                bool canShoot = bb.FireAllowed && (bb.TargetVisible || bb.SuppressFire);
+                // Reload when empty, or top up while we cannot shoot anyway (hidden in cover, target out of sight).
+                cmd.Reload = !w.IsReloading && (empty || (!canShoot && w.Ammo < w.MagSize * 0.6f));
+                if (canShoot && !empty && !w.IsReloading && dist <= a.MaxEngageRange)
+                    cmd.Fire = !bb.TargetVisible || dist > a.PreferredRange ? FireMode.Tap : FireMode.Burst;
                 cmd.Crouch = w.IsReloading; // take a knee to reload
             }
 

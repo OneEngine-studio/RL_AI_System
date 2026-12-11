@@ -56,6 +56,7 @@ namespace OneEngine.HybridAI.Integrations
             PerceptionSystem.RegisterTarget(this);
             SoundStimulusBus.Register(this);
             health.Died += OnDied;
+            if (weapon != null) weapon.Fired += ReportShot;
         }
 
         void OnDisable()
@@ -63,7 +64,10 @@ namespace OneEngine.HybridAI.Integrations
             PerceptionSystem.UnregisterTarget(this);
             SoundStimulusBus.Unregister(this);
             health.Died -= OnDied;
+            if (weapon != null) weapon.Fired -= ReportShot;
         }
+
+        void ReportShot(ShotInfo shot) => DangerMap.ReportShot(shot.Origin, shot.End, gameObject);
 
         void Update()
         {

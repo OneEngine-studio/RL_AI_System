@@ -102,6 +102,7 @@ namespace OneEngine.HybridAI
                 });
             }
 
+            shot.End = end;
             if (tracer != null)
             {
                 tracer.SetPosition(0, origin);

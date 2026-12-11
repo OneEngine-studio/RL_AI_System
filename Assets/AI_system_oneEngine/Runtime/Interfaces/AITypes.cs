@@ -19,6 +19,8 @@ namespace OneEngine.HybridAI
     {
         public Vector3 Origin;
         public Vector3 Direction;
+        /// <summary>Impact point, or the end of the weapon's range on a miss.</summary>
+        public Vector3 End;
         public bool Hit;
         public GameObject HitObject;
     }

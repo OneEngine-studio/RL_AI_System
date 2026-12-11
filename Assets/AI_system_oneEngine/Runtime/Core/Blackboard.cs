@@ -28,6 +28,18 @@ namespace OneEngine.HybridAI
         /// <summary>Inside this radius around MoveGoal the micro layer owns movement; outside it NavMesh pathing does.</summary>
         public float LeashRadius;
         public bool FireAllowed;
+        /// <summary>Fire at the last known position even without line of sight.</summary>
+        public bool SuppressFire;
+        /// <summary>Stay on MoveGoal exactly (cover, peeking, flank run): the micro layer does not strafe.</summary>
+        public bool HoldPosition;
+        public bool WantsCrouch;
+        public bool InCover;
+        /// <summary>Index into CoverRegistry.Nodes of the claimed node, or -1.</summary>
+        public int CoverIndex = -1;
+        public float LastFlankTime = float.NegativeInfinity;
+
+        /// <summary>Incoming-fire pressure, 0..1. Raised by near misses and hits, decays over time.</summary>
+        public float Suppression;
 
         // Damage.
         public float LastDamagedTime = float.NegativeInfinity;

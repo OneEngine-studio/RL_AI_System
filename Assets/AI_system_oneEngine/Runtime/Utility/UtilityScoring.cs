@@ -5,7 +5,7 @@ using UnityEngine;
 namespace OneEngine.HybridAI
 {
     // Append only: values are serialized in archetype assets.
-    public enum TacticType { Patrol = 0, Investigate = 1, Engage = 2 }
+    public enum TacticType { Patrol = 0, Investigate = 1, Engage = 2, HoldCover = 3, Suppress = 4, Flank = 5, Retreat = 6 }
 
     public enum ConsiderationInput
     {
@@ -20,6 +20,13 @@ namespace OneEngine.HybridAI
         AmmoFraction,
         /// <summary>Distance to the target's last known position, divided by sight range.</summary>
         TargetDistance,
+        /// <summary>1 if the scene has cover within the archetype's cover search radius.</summary>
+        CoverAvailable,
+        /// <summary>Time since the last flank, divided by the archetype's flank cooldown.</summary>
+        FlankCooldown,
+        /// <summary>Incoming-fire pressure, 0..1.</summary>
+        Suppression,
+        InCover,
     }
 
     /// <summary>Supplies consideration inputs, each normalised to 0..1.</summary>
