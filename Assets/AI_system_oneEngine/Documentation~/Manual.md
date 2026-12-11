@@ -1,0 +1,169 @@
+# Hybrid Enemy AI: Manual
+
+Enemy AI for shooters in Unity 6. A **macro layer** decides what to do: utility AI picks a tactic, a behaviour tree runs
+it, and an environment query picks the position. A **micro layer** handles the fight itself: strafing, aim lead,
+trigger discipline, crouching and reloading. The micro layer is a scripted policy by default, or a trained
+ML-Agents policy (`.onnx`) when you install ML-Agents.
+
+Everything is under `Assets/AI_system_oneEngine`. The code lives in the `OneEngine.HybridAI` namespace.
+
+## Requirements
+- Unity 6 (developed on 6000.7; minimum 6000.0 LTS).
+- **Required:** AI Navigation (`com.unity.ai.navigation`).
+- **Optional:** ML-Agents 4.x (`com.unity.ml-agents`) for the trained micro layer. Without it, that assembly is skipped
+  and every enemy uses the scripted policy.
+- **Optional:** Input System, used by the demo player. Without it, the demo falls back to the legacy Input Manager.
+- **Render pipeline:** the runtime is pipeline-independent. The demo scenes and materials use URP.
+
+## Quick start
+1. Open `Demo/Scenes/Showcase.unity` and press Play. Controls:
+
+   | Key | Action |
+   |---|---|
+   | WASD | move |
+   | mouse | look |
+   | Shift | sprint |
+   | Ctrl or C | crouch |
+   | Space | jump |
+   | left mouse | fire |
+   | R | reload |
+   | Esc | free the cursor |
+
+2. `Demo/Scenes/Sandbox.unity` adds a spawner:
+
+   | Key | Action |
+   |---|---|
+   | 1–4 | spawn Grunt, Rusher, Heavy or Sniper where you aim |
+   | K | remove every spawned enemy |
+   | F | toggle scripted-only micro |
+
+3. **Tools > OneEngine > Hybrid AI > Debugger** shows the selected enemy live: tactic scores, squad role, blackboard,
+   AI frame cost and active adaptation.
+
+## Adding enemies to your scene
+1. Add a **NavMeshSurface** and bake it.
+2. **GameObject > OneEngine > Hybrid Enemy** creates a ready enemy. It has a NavMeshAgent, a capsule hitbox, Health,
+   a HitscanWeapon, a NavMeshAIController and an AIBrain.
+3. Assign an **Enemy Archetype** to the AI Brain. Ready-made ones are in `Demo/Archetypes`.
+4. Optional: add patrol points to the AI Brain.
+5. For cover, add a **Cover Registry** anywhere in the scene, then run **Tools > OneEngine > Hybrid AI > Bake Cover In
+   Scene**. Re-bake whenever the level geometry changes.
+6. For squads, put enemies under a GameObject with a **Squad Coordinator**. They join it automatically. Add
+   **Callout Subtitles** to show their callouts.
+
+To use your own character model, keep the components and replace the `Body` and `Weapon` children. To use your own
+locomotion, implement `IAIController` instead of using NavMeshAIController.
+
+## Connecting your player
+Enemies see, hear and shoot anything that implements these interfaces from `Runtime/Interfaces`:
+- `ITargetable`: aim point, velocity, look direction, crouched, damageable. Register it with
+  `PerceptionSystem.RegisterTarget(this)` in `OnEnable` and unregister it in `OnDisable`.
+- `IDamageable`: the built-in `Health` component already implements it.
+- `ISoundEmitter` (optional): footsteps and gunshots. Register it with `SoundStimulusBus.Register(this)`.
+
+Two references to copy:
+- `Demo/Scripts/DemoPlayer.cs`, a complete minimal player.
+- `Integrations/StarterAssets/StarterAssetsPlayerAdapter.cs`, a thin adapter for Unity's Starter Assets first-person
+  controller. It compiles only when you add the scripting define `HYBRIDAI_STARTERASSETS`.
+  `Integrations/StarterAssets/StarterAssetsDemo.unity` uses it, so that scene needs Starter Assets installed.
+
+To make your player's shots put enemies under pressure, call `DangerMap.ReportShot(origin, end, gameObject)` for each shot.
+
+## Enemy Archetypes
+Create one with **Create > OneEngine > Hybrid AI > Enemy Archetype**. Its sections:
+- **Movement:** walk, run and strafe speeds, turn rate.
+- **Stats:** max health and weapon damage, rate and spread. 0 keeps the component's own value.
+- **Combat:** preferred and maximum range; aim error in degrees, which grows with distance and is applied outside the
+  micro policy so a trained policy can't learn to remove it; fire cone; leash radius (how far the micro layer may
+  strafe around its move goal).
+- **Positioning:** environment queries for cover, flanking and retreating. Weights cover protection, line of sight,
+  distance, travel cost, flank angle and danger.
+- **Squad:** role affinity. A Sniper role needs 0.5 or more.
+- **Awareness:** sight, hearing and memory. Tactic timing curves are scaled by `MemorySeconds`.
+- **Decision making:** tactic list, inertia and minimum commit time.
+
+### Tactics and utility
+Every tactic entry has a weight and a list of considerations. Each consideration maps an input (health, ammo, target
+visible, time since seen, cover available, suppression, squad role and so on) through a curve. A tactic's score is
+the product of its considerations times its weight, with a compensation factor so that tactics with many
+considerations aren't penalised. The best score wins, and the current tactic gets a small inertia bonus.
+
+The available tactics:
+
+| Tactic | What it does |
+|---|---|
+| Patrol | walks its patrol points or wanders |
+| Investigate | goes to check a heard sound or a last-known position |
+| Engage | fights from its current position |
+| HoldCover | finds protecting cover; peeks and fires |
+| Suppress | fires at the target's last known position |
+| Flank | moves to a position with an angle on the target |
+| Retreat | falls back to distant cover |
+| SquadPush | rushes a weakened target |
+
+Several entries for the same tactic are allowed. For example, the defaults add role-specific entries that only score
+for the squad member holding that role.
+
+The four demo archetypes:
+
+| Archetype | Character |
+|---|---|
+| Grunt | balanced rifle |
+| Rusher | fast, close range, pushes and flanks |
+| Heavy | 250 HP, sustained suppression |
+| Sniper | long range, precise, holds cover |
+
+## Squads
+The Squad Coordinator:
+- shares target knowledge, so one member's sighting updates everyone;
+- assigns roles every second (Suppressor, Flanker, Sniper, Rusher), using affinity, health and a bonus for keeping the
+  current role;
+- prevents two members from taking the same cover;
+- pushes when the target's health drops below 40%;
+- raises callouts. `SquadCoordinator.CalloutRaised` is a static event; hook it to your voice lines. A **Callout Set**
+  asset holds the lines.
+
+## Player adaptation
+Add an **Encounter Manager** to the scene, assign your player, and add **Adaptation Rule** assets
+(**Create > OneEngine > Hybrid AI > Adaptation Rule**).
+
+How it works:
+- An encounter starts when any enemy fights the player. It ends after the player has gone a few seconds with no enemy
+  in combat with them.
+- During an encounter, the tracker records how often the player sprints and crouches, and how far away they fight.
+- When the encounter ends, those numbers are blended into a running average.
+- Each rule checks one of those stats against a threshold and multiplies tactic scores. Behaviour never changes
+  mid-fight.
+- Sample rules are in `Demo/Archetypes/Adaptation`. Counter_Sprinter, for example, raises Suppress and HoldCover
+  against players who sprint more than 40% of the time.
+
+## The ML micro layer (optional)
+Install ML-Agents, then add **Combat Micro Agent (ML-Agents)** to an enemy and assign a model. With no model and no
+trainer connected, it runs the scripted policy through ML-Agents' heuristic path. `AIManager.ForceScripted = true`
+switches every enemy to scripted, for low-end settings or debugging.
+
+Observations, actions, rewards and the full training workflow are documented in `Training~/README_training.md`.
+
+**Status of the included model.** `Demo/Models/CombatMicro_v2_1M.onnx` matches the scripted policy at the evaluation
+difficulty: a 33.5% vs 33.0% win rate, with slightly better accuracy. It does not beat it. Treat the ML layer as a
+working pipeline for training your own policies, not as a stronger enemy out of the box. The scripted policy remains
+the default.
+
+## Performance
+- One manager ticks every enemy; there is no Update per enemy.
+- Perception runs at 10 Hz, staggered, with batched raycasts.
+- Utility runs at 4 Hz and decisions at 10 Hz.
+- Measured in the editor with 30 enemies in combat: about 0.1 ms per frame, with no managed allocations in steady
+  state. `Tests/PlayMode/PerformanceBudgetTests` enforces a 2 ms limit and 0 bytes allocated.
+- Live numbers: `AIManager.LastTickMilliseconds` and `LastTickAllocatedBytes`, or the profiler marker `HybridAI.Tick`.
+- Profile a player build for your own target hardware.
+
+## Known limitations
+- The cover bake samples one NavMesh level per column. Stacked floors need separate registries, each limited to an
+  area.
+- Hitscan weapons only. Projectile weapons need an `IWeaponHandler` that reports a projectile speed, which `AimSolver`
+  already uses.
+- Player adaptation tracks three statistics. There is no headshot rate and no persistence between sessions. The
+  tracker is `[Serializable]`, so `JsonUtility` can save it.
+- One included ML model. Per-archetype fine-tuning is described in the training guide but no models for it are
+  included.

@@ -26,13 +26,14 @@ namespace OneEngine.HybridAI.Demo
             if (DemoInput.Pressed(KeyCode.F)) AIManager.ForceScripted = !AIManager.ForceScripted;
         }
 
-        void Spawn(int index)
+        /// <summary>Spawns archetypes[index] where the main camera points. Returns the enemy, or null if nothing valid was hit.</summary>
+        public GameObject Spawn(int index)
         {
             spawned.RemoveAll(go => go == null);
             var cam = Camera.main;
-            if (cam == null || spawned.Count >= maxEnemies || archetypes[index] == null) return;
-            if (!Physics.Raycast(cam.transform.position, cam.transform.forward, out var hit, maxSpawnDistance)) return;
-            if (!UnityEngine.AI.NavMesh.SamplePosition(hit.point, out var nav, 2f, UnityEngine.AI.NavMesh.AllAreas)) return;
+            if (cam == null || spawned.Count >= maxEnemies || archetypes[index] == null) return null;
+            if (!Physics.Raycast(cam.transform.position, cam.transform.forward, out var hit, maxSpawnDistance)) return null;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(hit.point, out var nav, 2f, UnityEngine.AI.NavMesh.AllAreas)) return null;
 
             var enemy = HybridEnemyFactory.Create(nav.position, archetypes[index], index < materials.Length ? materials[index] : null);
             enemy.name = archetypes[index].name;
@@ -42,6 +43,7 @@ namespace OneEngine.HybridAI.Demo
                 squad.Join(enemy.GetComponent<AIBrain>());
             }
             spawned.Add(enemy);
+            return enemy;
         }
 
         void Clear()
