@@ -52,7 +52,8 @@ namespace OneEngine.HybridAI.Editor
 
             if (!playing) return;
 
-            Handles.Label(brain.Position + Vector3.up * 2.4f, $"{bb.Tactic}\nAwareness {bb.Awareness:P0}", EditorStyles.whiteBoldLabel);
+            Handles.Label(brain.Position + Vector3.up * 2.4f, $"{bb.Tactic}{(brain.Role != SquadRole.None ? $" [{brain.Role}]" : "")}\nAwareness {bb.Awareness:P0}"
+                + (Time.time - brain.LastCalloutTime < 2.5f ? $"\n\"{brain.LastCallout}\"" : ""), EditorStyles.whiteBoldLabel);
 
             if (bb.TargetDetected)
             {

@@ -85,6 +85,18 @@ namespace OneEngine.HybridAI
             bb.HasInvestigatePoint = false;
         }
 
+        /// <summary>A squadmate's sighting: detected, but line of sight stays this agent's own.</summary>
+        public void ShareKnowledge(ITargetable target, Vector3 position, float seenTime)
+        {
+            var bb = Bb;
+            bb.Target = target;
+            bb.Awareness = 1f;
+            bb.TargetDetected = true;
+            bb.LastKnownPosition = position;
+            bb.LastSeenTime = Mathf.Max(bb.LastSeenTime, seenTime);
+            bb.HasInvestigatePoint = false;
+        }
+
         public void Forget()
         {
             var bb = Bb;

@@ -65,6 +65,14 @@ namespace OneEngine.HybridAI
 
         /// <summary>Raised when the utility layer switches tactic (callouts, analytics, debugging).</summary>
         public event Action<AIBrain, TacticType> TacticChanged;
+        /// <summary>Raised when this agent starts a reload.</summary>
+        public event Action<AIBrain> ReloadStarted;
+
+        /// <summary>Squad this agent belongs to; set by SquadCoordinator.Join/Leave.</summary>
+        public SquadCoordinator Squad { get; internal set; }
+        public SquadRole Role { get; internal set; }
+        public string LastCallout { get; internal set; }
+        public float LastCalloutTime { get; internal set; } = float.NegativeInfinity;
 
         /// <summary>Tactics after Investigate are fights: the micro layer aims and shoots.</summary>
         public static bool IsCombat(TacticType t) => t >= TacticType.Engage;
@@ -116,12 +124,14 @@ namespace OneEngine.HybridAI
             }
             AIManager.Register(this);
             if (Health is Health h) h.Damaged += OnDamaged;
+            if (Squad == null) GetComponentInParent<SquadCoordinator>()?.Join(this); // enemies under a squad join it
         }
 
         void OnDisable()
         {
             AIManager.Unregister(this);
             if (Health is Health h) h.Damaged -= OnDamaged;
+            if (Squad != null) Squad.Leave(this);
         }
 
         internal void ManagerTick(float now, float dt)
@@ -154,12 +164,17 @@ namespace OneEngine.HybridAI
 
         void SwitchTactic(int index, float now)
         {
+            var tactic = Archetype.Tactics[index].Tactic;
+            if (tacticIndex >= 0 && tactic == Blackboard.Tactic)
+            {
+                tacticIndex = index; // another entry for the same tactic (e.g. a role variant): keep the running tree
+                return;
+            }
             activeTree?.Reset();
             Controller.Stop();
             Controller.SetCrouch(false);
             tacticIndex = index;
             tacticStartTime = now;
-            var tactic = Archetype.Tactics[index].Tactic;
             var bb = Blackboard;
             bb.Tactic = tactic;
             bb.FireAllowed = bb.SuppressFire = bb.HoldPosition = bb.WantsCrouch = bb.InCover = false;
@@ -199,7 +214,9 @@ namespace OneEngine.HybridAI
             if (Weapon == null) return;
             if (cmd.Reload)
             {
+                bool wasReloading = Weapon.IsReloading;
                 Weapon.Reload();
+                if (!wasReloading && Weapon.IsReloading) ReloadStarted?.Invoke(this);
                 cmd.Reload = false;
             }
             if (cmd.Fire != FireMode.None && canShoot && muzzle != null
@@ -235,6 +252,7 @@ namespace OneEngine.HybridAI
             if (dead) return;
             dead = true;
             if (CoverRegistry.Active != null) CoverRegistry.Active.Release(this);
+            if (Squad != null) Squad.OnMemberDied(this);
             Controller.Stop();
             if (Controller is Behaviour body) body.enabled = false;
             if (TryGetComponent(out NavMeshAgent agent)) agent.enabled = false;
@@ -265,6 +283,11 @@ namespace OneEngine.HybridAI
                     return Mathf.Clamp01((Time.time - bb.LastFlankTime) / Mathf.Max(0.01f, Archetype.FlankCooldownSeconds));
                 case ConsiderationInput.Suppression: return bb.Suppression;
                 case ConsiderationInput.InCover: return bb.InCover ? 1f : 0f;
+                case ConsiderationInput.RoleRusher: return Role == SquadRole.Rusher ? 1f : 0f;
+                case ConsiderationInput.RoleSuppressor: return Role == SquadRole.Suppressor ? 1f : 0f;
+                case ConsiderationInput.RoleFlanker: return Role == SquadRole.Flanker ? 1f : 0f;
+                case ConsiderationInput.RoleSniper: return Role == SquadRole.Sniper ? 1f : 0f;
+                case ConsiderationInput.SquadPush: return Squad != null && Squad.PushActive ? 1f : 0f;
                 default: return 0f;
             }
         }

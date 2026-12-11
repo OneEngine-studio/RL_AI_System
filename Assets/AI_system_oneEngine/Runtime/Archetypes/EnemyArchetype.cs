@@ -41,6 +41,10 @@ namespace OneEngine.HybridAI
         };
         [Min(0f)] public float FlankCooldownSeconds = 12f;
 
+        [Header("Squad")]
+        [Tooltip("How suited this enemy is to each squad role. Sniper needs 0.5 or more.")]
+        public RoleAffinity RoleAffinity = new RoleAffinity { Rusher = 0.5f, Suppressor = 0.6f, Flanker = 0.5f, Sniper = 0.2f };
+
         [Header("Awareness")]
         public PerceptionSettings Perception = new PerceptionSettings();
         [Tooltip("Seconds without sight before a detected target is forgotten.")]
@@ -86,6 +90,18 @@ namespace OneEngine.HybridAI
                     (ConsiderationInput.TimeSinceSeen, lostAWhile), (ConsiderationInput.FlankCooldown, yes), (ConsiderationInput.Health, healthy)),
                 Def(TacticType.Retreat, 2f, (ConsiderationInput.TargetDetected, yes), (ConsiderationInput.Health, hurt),
                     (ConsiderationInput.TimeSinceSeen, recent)),
+
+                // Squad roles: extra entries that only score for the member holding the role.
+                Def(TacticType.Suppress, 1.6f, (ConsiderationInput.RoleSuppressor, yes), (ConsiderationInput.TargetDetected, yes),
+                    (ConsiderationInput.TargetVisible, no), (ConsiderationInput.TimeSinceSeen, recent), (ConsiderationInput.AmmoFraction, ammoOk)),
+                Def(TacticType.Flank, 1.6f, (ConsiderationInput.RoleFlanker, yes), (ConsiderationInput.TargetDetected, yes),
+                    (ConsiderationInput.TimeSinceSeen, recent), (ConsiderationInput.FlankCooldown, yes), (ConsiderationInput.Health, healthy)),
+                Def(TacticType.SquadPush, 1.7f, (ConsiderationInput.RoleRusher, yes), (ConsiderationInput.TargetDetected, yes),
+                    (ConsiderationInput.TimeSinceSeen, recent), (ConsiderationInput.Health, healthy)),
+                Def(TacticType.HoldCover, 1.6f, (ConsiderationInput.RoleSniper, yes), (ConsiderationInput.TargetDetected, yes),
+                    (ConsiderationInput.TimeSinceSeen, recent), (ConsiderationInput.CoverAvailable, yes)),
+                Def(TacticType.SquadPush, 1.8f, (ConsiderationInput.SquadPush, yes), (ConsiderationInput.TargetDetected, yes),
+                    (ConsiderationInput.TimeSinceSeen, recent), (ConsiderationInput.Health, healthy)),
             };
         }
 

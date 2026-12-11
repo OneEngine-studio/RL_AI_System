@@ -5,7 +5,7 @@ using UnityEngine;
 namespace OneEngine.HybridAI
 {
     // Append only: values are serialized in archetype assets.
-    public enum TacticType { Patrol = 0, Investigate = 1, Engage = 2, HoldCover = 3, Suppress = 4, Flank = 5, Retreat = 6 }
+    public enum TacticType { Patrol = 0, Investigate = 1, Engage = 2, HoldCover = 3, Suppress = 4, Flank = 5, Retreat = 6, SquadPush = 7 }
 
     public enum ConsiderationInput
     {
@@ -27,6 +27,13 @@ namespace OneEngine.HybridAI
         /// <summary>Incoming-fire pressure, 0..1.</summary>
         Suppression,
         InCover,
+        /// <summary>1 if the squad assigned this role (see SquadCoordinator).</summary>
+        RoleRusher,
+        RoleSuppressor,
+        RoleFlanker,
+        RoleSniper,
+        /// <summary>1 while the squad is pushing a weakened target.</summary>
+        SquadPush,
     }
 
     /// <summary>Supplies consideration inputs, each normalised to 0..1.</summary>

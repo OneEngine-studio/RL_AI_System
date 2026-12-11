@@ -19,6 +19,7 @@ namespace OneEngine.HybridAI
             { TacticType.Suppress, Suppress(brain) },
             { TacticType.Flank, Flank(brain) },
             { TacticType.Retreat, Retreat(brain) },
+            { TacticType.SquadPush, SquadPush(brain) },
         };
 
         const float GiveUpSeconds = 15f; // unreachable destination
@@ -195,6 +196,21 @@ namespace OneEngine.HybridAI
                     bb.FireAllowed = bb.TargetVisible;
                     return BTStatus.Running;
                 }));
+        }
+
+        /// <summary>Close the distance at a run, firing whenever the target is in sight; strafe once close.</summary>
+        static BTNode SquadPush(AIBrain b)
+        {
+            const float closeEnough = 5f;
+            var bb = b.Blackboard;
+            return new Do(() =>
+            {
+                bb.FireAllowed = true;
+                bb.HoldPosition = false;
+                bb.LeashRadius = b.Archetype.LeashRadius;
+                bb.MoveGoal = Vector3.Distance(b.Position, bb.LastKnownPosition) > closeEnough ? bb.LastKnownPosition : b.Position;
+                return BTStatus.Running;
+            }, () => bb.FireAllowed = false);
         }
 
         /// <summary>Runs a position query once and stores the result in MoveGoal (and claims the cover node).</summary>

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -86,6 +87,25 @@ namespace OneEngine.HybridAI.Tests
         {
             Assert.AreEqual(TacticType.Suppress, PickDefault(Healthy((ConsiderationInput.TargetDetected, 1f), (ConsiderationInput.TimeSinceSeen, 0.15f))));
             Assert.AreEqual(TacticType.Flank, PickDefault(Healthy((ConsiderationInput.TargetDetected, 1f), (ConsiderationInput.TimeSinceSeen, 0.5f))));
+        }
+
+        [Test]
+        public void Roles_FlankerFlanksInSight_SuppressorPinsAfterLosingIt_RusherPushes()
+        {
+            var seen = new[] { (ConsiderationInput.TargetDetected, 1f), (ConsiderationInput.TargetVisible, 1f), (ConsiderationInput.CoverAvailable, 1f) };
+            Assert.AreEqual(TacticType.HoldCover, PickDefault(Healthy(seen)), "no role: take cover");
+            Assert.AreEqual(TacticType.Flank, PickDefault(Healthy(seen.Append((ConsiderationInput.RoleFlanker, 1f)).ToArray())));
+            Assert.AreEqual(TacticType.SquadPush, PickDefault(Healthy(seen.Append((ConsiderationInput.RoleRusher, 1f)).ToArray())));
+            Assert.AreEqual(TacticType.Suppress, PickDefault(Healthy((ConsiderationInput.RoleSuppressor, 1f), (ConsiderationInput.TargetDetected, 1f),
+                                                                     (ConsiderationInput.TimeSinceSeen, 0.5f))), "suppressor keeps pinning instead of flanking");
+        }
+
+        [Test]
+        public void SquadPush_EveryoneHealthyPushes_HurtStillRetreats()
+        {
+            var push = new[] { (ConsiderationInput.TargetDetected, 1f), (ConsiderationInput.TargetVisible, 1f), (ConsiderationInput.CoverAvailable, 1f), (ConsiderationInput.SquadPush, 1f) };
+            Assert.AreEqual(TacticType.SquadPush, PickDefault(Healthy(push)));
+            Assert.AreEqual(TacticType.Retreat, PickDefault(Healthy(push.Append((ConsiderationInput.Health, 0.2f)).ToArray())));
         }
 
         [Test]

@@ -49,6 +49,7 @@ namespace OneEngine.HybridAI
         public float TravelDistance;  // metres, straight line
         public float FlankAngle;      // degrees from the target's facing, 180 = behind it
         public float Danger;          // 0..1
+        public float Crowding;        // 0..1, how close to a squadmate's position or destination
     }
 
     /// <summary>
@@ -58,6 +59,8 @@ namespace OneEngine.HybridAI
     public static class EnvironmentQuery
     {
         const int ReachabilityChecks = 3;
+        /// <summary>Squadmates within this distance of a candidate make it less attractive.</summary>
+        public const float SquadSpacing = 3f;
 
         static readonly List<QueryCandidate> candidates = new List<QueryCandidate>();
         static readonly List<CandidateFacts> facts = new List<CandidateFacts>();
@@ -77,7 +80,7 @@ namespace OneEngine.HybridAI
                       + q.TravelCost * (1f - Mathf.Clamp01(f.TravelDistance / Mathf.Max(0.01f, q.SearchRadius)))
                       + q.FlankAngle * Mathf.Clamp01(f.FlankAngle / 180f)
                       + q.Danger * (1f - Mathf.Clamp01(f.Danger));
-            return s / total;
+            return s / total * (1f - 0.5f * Mathf.Clamp01(f.Crowding));
         }
 
         /// <summary>
@@ -135,6 +138,7 @@ namespace OneEngine.HybridAI
                 fromThreat.y = 0f;
                 f.FlankAngle = look.sqrMagnitude > 1e-4f && fromThreat.sqrMagnitude > 1e-4f ? Vector3.Angle(look, fromThreat) : 90f;
                 f.Danger = DangerMap.Sample(candidates[i].Position);
+                f.Crowding = Crowding(brain, candidates[i].Position);
                 var c = candidates[i];
                 c.Score = Score(q, f);
                 candidates[i] = c;
@@ -154,6 +158,19 @@ namespace OneEngine.HybridAI
                 }
             }
             return false;
+        }
+
+        static float Crowding(AIBrain brain, Vector3 p)
+        {
+            if (brain.Squad == null) return 0f;
+            float closest = float.MaxValue;
+            foreach (var m in brain.Squad.Members)
+            {
+                if (m == brain) continue;
+                closest = Mathf.Min(closest, Vector3.Distance(p, m.Position));
+                if (AIBrain.IsCombat(m.Blackboard.Tactic)) closest = Mathf.Min(closest, Vector3.Distance(p, m.Blackboard.MoveGoal));
+            }
+            return 1f - Mathf.Clamp01(closest / SquadSpacing);
         }
 
         static void BatchLineOfSight(ITargetable target, Vector3 threatPosition, LayerMask blockers)
