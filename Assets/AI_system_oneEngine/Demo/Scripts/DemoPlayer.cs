@@ -10,7 +10,7 @@ namespace OneEngine.HybridAI.Demo
     /// </summary>
     [RequireComponent(typeof(CharacterController), typeof(Health))]
     [AddComponentMenu("OneEngine/Hybrid AI/Demo/Demo Player")]
-    public class DemoPlayer : MonoBehaviour, ITargetable, ISoundEmitter
+    public partial class DemoPlayer : MonoBehaviour, ITargetable, ISoundEmitter
     {
         [SerializeField] Transform cameraPivot;
         [SerializeField] HitscanWeapon weapon;
@@ -53,6 +53,7 @@ namespace OneEngine.HybridAI.Demo
             PerceptionSystem.RegisterTarget(this);
             SoundStimulusBus.Register(this);
             health.Died += OnDied;
+            health.Damaged += OnHudDamaged;
             if (weapon != null) weapon.Fired += ReportShot;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
@@ -63,6 +64,7 @@ namespace OneEngine.HybridAI.Demo
             PerceptionSystem.UnregisterTarget(this);
             SoundStimulusBus.Unregister(this);
             health.Died -= OnDied;
+            health.Damaged -= OnHudDamaged;
             if (weapon != null) weapon.Fired -= ReportShot;
         }
 
@@ -135,14 +137,6 @@ namespace OneEngine.HybridAI.Demo
             cc.enabled = true;
             health.ResetHealth();
             if (weapon != null) weapon.Refill();
-        }
-
-        void OnGUI()
-        {
-            float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
-            GUI.Label(new Rect(cx - 5f, cy - 12f, 20f, 24f), "+");
-            string ammo = weapon == null ? "" : weapon.IsReloading ? "  reloading" : $"  ammo {weapon.Ammo}/{weapon.MagSize}";
-            GUI.Label(new Rect(16f, Screen.height - 32f, 400f, 24f), health.IsDead ? "DEAD - respawning" : $"HP {health.Current:0}{ammo}");
         }
     }
 }
