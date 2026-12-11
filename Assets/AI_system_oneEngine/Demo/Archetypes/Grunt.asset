@@ -17,6 +17,10 @@ MonoBehaviour:
   StrafeSpeed: 2.5
   TurnRate: 360
   PatrolPause: 2
+  MaxHealth: 100
+  WeaponDamage: 6
+  RoundsPerSecond: 6
+  SpreadDegrees: 2
   PreferredRange: 12
   MaxEngageRange: 40
   AimErrorDegrees: 6

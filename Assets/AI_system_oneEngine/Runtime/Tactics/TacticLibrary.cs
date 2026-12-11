@@ -100,7 +100,7 @@ namespace OneEngine.HybridAI
                 MoveToClaim(b),
                 new Do(() =>
                 {
-                    var registry = CoverRegistry.Active;
+                    var registry = b.Cover;
                     if (registry == null || bb.CoverIndex < 0 || bb.CoverIndex >= registry.Nodes.Count) return BTStatus.Failure;
                     var node = registry.Nodes[bb.CoverIndex];
                     if (node.ProtectionFrom(bb.LastKnownPosition) < 0.15f) return BTStatus.Failure; // flanked: find new cover
@@ -233,7 +233,7 @@ namespace OneEngine.HybridAI
                 }
                 bb.MoveGoal = best.Position;
                 bb.CoverIndex = best.CoverIndex;
-                if (best.CoverIndex >= 0) CoverRegistry.Active.Reserve(best.CoverIndex, b);
+                if (best.CoverIndex >= 0) b.Cover.Reserve(best.CoverIndex, b); // same registry FindPosition used
                 setClaimed(true);
                 return BTStatus.Success;
             }, () =>
@@ -241,7 +241,7 @@ namespace OneEngine.HybridAI
                 setClaimed(false);
                 bb.CoverIndex = -1;
                 bb.InCover = false;
-                if (CoverRegistry.Active != null) CoverRegistry.Active.Release(b);
+                CoverRegistry.ReleaseAll(b);
             });
         }
 

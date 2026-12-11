@@ -23,7 +23,7 @@ behaviors:
     behavioral_cloning:
       demo_path: Assets/AI_system_oneEngine/Training~/Demos
       strength: 0.5
-      steps: 500000
+      steps: 2000000 # stopping BC at 500k made the Engage-only policy drift below the scripted baseline
     time_horizon: 128
     max_steps: 5.0e6
     summary_freq: 20000
@@ -58,7 +58,7 @@ environment_parameters:
         completion_criteria: { measure: reward, behavior: CombatMicro, signal_smoothing: true, min_lesson_length: 1500, threshold: 0.0 }
         value: 0.2
       - name: Full
-        value: 0.35 # 0.5 was unwinnable for the micro layer alone (no cover-seeking macro tactic in the arena)
+        value: 0.35 # matches the evaluation difficulty
   cover_density:
     curriculum:
       - name: Aim

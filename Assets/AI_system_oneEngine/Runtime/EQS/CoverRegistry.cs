@@ -57,20 +57,58 @@ namespace OneEngine.HybridAI
         [SerializeField] float lowProbeHeight = 0.5f;
         [SerializeField] float highProbeHeight = 1.5f;
         [SerializeField] LayerMask obstacleMask = Physics.DefaultRaycastLayers;
+        [Tooltip("Cover only this box around the transform (several registries side by side, e.g. training arenas). Off = the whole NavMesh.")]
+        [SerializeField] bool limitToArea;
+        [SerializeField] Vector3 areaSize = new Vector3(30f, 6f, 30f);
 
         readonly Dictionary<int, UnityEngine.Object> reservations = new Dictionary<int, UnityEngine.Object>();
         static readonly List<int> scratch = new List<int>();
 
-        // shortcut: one active registry per scene; upgrade to a list when streaming several scenes with cover.
-        public static CoverRegistry Active { get; private set; }
+        static readonly List<CoverRegistry> registries = new List<CoverRegistry>();
+
+        /// <summary>The scene-wide registry (no area limit), or the most recently enabled one.</summary>
+        public static CoverRegistry Active
+        {
+            get
+            {
+                for (int i = registries.Count - 1; i >= 0; i--) if (!registries[i].limitToArea) return registries[i];
+                return registries.Count > 0 ? registries[registries.Count - 1] : null;
+            }
+        }
+
+        /// <summary>The registry whose area contains <paramref name="position"/>, else the scene-wide one, else null.</summary>
+        public static CoverRegistry For(Vector3 position)
+        {
+            CoverRegistry sceneWide = null;
+            foreach (var r in registries)
+            {
+                if (!r.limitToArea) sceneWide = r;
+                else if (r.Area.Contains(new Vector3(position.x, r.Area.center.y, position.z))) return r;
+            }
+            return sceneWide;
+        }
+
+        /// <summary>Drops every reservation held by <paramref name="owner"/> in every registry.</summary>
+        public static void ReleaseAll(UnityEngine.Object owner)
+        {
+            foreach (var r in registries) r.Release(owner);
+        }
 
         public IReadOnlyList<CoverNode> Nodes => nodes;
+        public Bounds Area => new Bounds(transform.position, areaSize);
 
-        void OnEnable() => Active = this;
+        /// <summary>Restrict this registry (and its bakes) to a box of <paramref name="size"/> around the transform.</summary>
+        public void LimitTo(Vector3 size)
+        {
+            limitToArea = true;
+            areaSize = size;
+        }
+
+        void OnEnable() { if (!registries.Contains(this)) registries.Add(this); }
 
         void OnDisable()
         {
-            if (Active == this) Active = null;
+            registries.Remove(this);
             reservations.Clear();
         }
 
@@ -105,10 +143,15 @@ namespace OneEngine.HybridAI
             nodes.Clear();
             reservations.Clear();
             Physics.SyncTransforms(); // colliders moved this frame are otherwise invisible to the probes
-            var tri = NavMesh.CalculateTriangulation();
-            if (tri.vertices.Length == 0) return 0;
-            var bounds = new Bounds(tri.vertices[0], Vector3.zero);
-            foreach (var v in tri.vertices) bounds.Encapsulate(v);
+            Bounds bounds;
+            if (limitToArea) bounds = Area;
+            else
+            {
+                var tri = NavMesh.CalculateTriangulation();
+                if (tri.vertices.Length == 0) return 0;
+                bounds = new Bounds(tri.vertices[0], Vector3.zero);
+                foreach (var v in tri.vertices) bounds.Encapsulate(v);
+            }
 
             // shortcut: samples one NavMesh level per column; stacked floors need per-level sampling.
             float sampleRadius = bounds.extents.y + 1f;

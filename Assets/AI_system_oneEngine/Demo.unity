@@ -1180,6 +1180,8 @@ MonoBehaviour:
   obstacleMask:
     serializedVersion: 2
     m_Bits: 4294967291
+  limitToArea: 0
+  areaSize: {x: 30, y: 6, z: 30}
 --- !u!4 &370714639
 Transform:
   m_ObjectHideFlags: 0
@@ -1910,6 +1912,64 @@ Transform:
   m_Children:
   - {fileID: 1146273802}
   m_Father: {fileID: 1069473215}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &626827241
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 626827243}
+  - component: {fileID: 626827242}
+  m_Layer: 0
+  m_Name: Encounter Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &626827242
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 626827241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9682dbb3d5add045af4c789865fed09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.EncounterManager
+  player: {fileID: 1069473216}
+  rules:
+  - {fileID: 11400000, guid: 4f1412e841fe5d84f88fa10c5ac8ef8e, type: 2}
+  - {fileID: 11400000, guid: 9a99c967d995f424aae9403178685155, type: 2}
+  - {fileID: 11400000, guid: 3d56921a54abfcf49aed023f299e1416, type: 2}
+  - {fileID: 11400000, guid: 7a91e809cfb0cd64cbe36358e1aea54e, type: 2}
+  tracker:
+    Smoothing: 0.35
+    sprintFraction: 0
+    crouchFraction: 0
+    engagementDistance: 0
+    encounters: 0
+  sprintSpeed: 5
+  endDelay: 4
+--- !u!4 &626827243
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 626827241}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &731164909
 GameObject:
@@ -4337,3 +4397,4 @@ SceneRoots:
   - {fileID: 34112412}
   - {fileID: 370714639}
   - {fileID: 1835466527}
+  - {fileID: 626827243}

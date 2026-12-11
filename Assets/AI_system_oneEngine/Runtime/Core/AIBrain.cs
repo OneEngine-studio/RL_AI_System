@@ -90,6 +90,8 @@ namespace OneEngine.HybridAI
         public ScriptedMicroPolicy Scripted => scripted ??= new ScriptedMicroPolicy(UnityEngine.Random.Range(int.MinValue, int.MaxValue));
 
         public Vector3 Position => transform.position;
+        /// <summary>The cover registry for where this agent stands (see CoverRegistry.For), or null.</summary>
+        public CoverRegistry Cover => CoverRegistry.For(transform.position);
         public Vector3 EyePosition => eye != null ? eye.position : transform.position + Vector3.up * Archetype.Perception.EyeHeight;
         public Vector3 EyeForward => eye != null ? eye.forward : transform.forward;
 
@@ -108,7 +110,15 @@ namespace OneEngine.HybridAI
             if (microPolicy == null) MicroPolicy = null; // installs the scripted default
             Perceiver = new Perceiver(this);
             home = transform.position;
+            ApplyArchetypeStats();
             RebuildTrees();
+        }
+
+        void ApplyArchetypeStats()
+        {
+            var a = Archetype;
+            if (a.MaxHealth > 0f && Health is Health h) h.SetMax(a.MaxHealth);
+            if (Weapon is HitscanWeapon w) w.Configure(a.WeaponDamage, a.RoundsPerSecond, a.SpreadDegrees);
         }
 
         void RebuildTrees()
@@ -147,9 +157,10 @@ namespace OneEngine.HybridAI
             if (now >= nextUtilityTime)
             {
                 nextUtilityTime = now + Archetype.UtilityInterval;
-                var registry = CoverRegistry.Active;
+                var registry = Cover;
                 coverNearby = registry != null && registry.AnyWithin(Position, Archetype.CoverQuery.SearchRadius);
-                int pick = UtilityScoring.Pick(Archetype.Tactics, this, tacticIndex, Archetype.TacticInertia, TacticScores);
+                int pick = UtilityScoring.Pick(Archetype.Tactics, this, tacticIndex, Archetype.TacticInertia, TacticScores,
+                    EncounterManager.Multipliers);
                 if (pick != tacticIndex && (tacticIndex < 0 || now - tacticStartTime >= Archetype.MinCommitTime))
                     SwitchTactic(pick, now);
             }
@@ -191,7 +202,7 @@ namespace OneEngine.HybridAI
             bb.Tactic = tactic;
             bb.FireAllowed = bb.SuppressFire = bb.HoldPosition = bb.WantsCrouch = bb.InCover = false;
             bb.CoverIndex = -1;
-            if (CoverRegistry.Active != null) CoverRegistry.Active.Release(this);
+            CoverRegistry.ReleaseAll(this);
             if (!trees.TryGetValue(tactic, out activeTree))
                 Debug.LogWarning($"{name}: no behaviour tree for tactic {tactic}.", this);
             TacticChanged?.Invoke(this, tactic);
@@ -263,7 +274,7 @@ namespace OneEngine.HybridAI
         {
             if (dead) return;
             dead = true;
-            if (CoverRegistry.Active != null) CoverRegistry.Active.Release(this);
+            CoverRegistry.ReleaseAll(this);
             if (Squad != null) Squad.OnMemberDied(this);
             Controller.Stop();
             if (Controller is Behaviour body) body.enabled = false;
@@ -296,7 +307,7 @@ namespace OneEngine.HybridAI
             nextUtilityTime = nextDecisionTime = 0f;
             LastCommand = default;
             aimNoise = Vector2.zero;
-            if (CoverRegistry.Active != null) CoverRegistry.Active.Release(this);
+            CoverRegistry.ReleaseAll(this);
             Blackboard.Clear();
             Controller.Stop();
             Controller.SetCrouch(false);

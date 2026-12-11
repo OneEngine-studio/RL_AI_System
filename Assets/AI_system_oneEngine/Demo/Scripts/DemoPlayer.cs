@@ -1,0 +1,148 @@
+using System;
+using UnityEngine;
+
+namespace OneEngine.HybridAI.Demo
+{
+    /// <summary>
+    /// Minimal first-person player for the demo scenes: WASD, mouse look, Shift sprint, Ctrl/C crouch, Space jump,
+    /// left mouse fire, R reload. Seen, heard (footsteps) and damaged by Hybrid AI; respawns at its start point.
+    /// Replace it with your own controller plus an ITargetable adapter (see Integrations).
+    /// </summary>
+    [RequireComponent(typeof(CharacterController), typeof(Health))]
+    [AddComponentMenu("OneEngine/Hybrid AI/Demo/Demo Player")]
+    public class DemoPlayer : MonoBehaviour, ITargetable, ISoundEmitter
+    {
+        [SerializeField] Transform cameraPivot;
+        [SerializeField] HitscanWeapon weapon;
+        [SerializeField] float walkSpeed = 4f, sprintSpeed = 6.5f, crouchSpeed = 2f, jumpHeight = 1f;
+        [SerializeField] float lookSensitivity = 2f;
+        [SerializeField] float standHeight = 1.8f, crouchHeight = 1.1f;
+
+        [Header("Footsteps (AI hearing radius, metres)")]
+        [SerializeField] float walkStepRadius = 6f;
+        [SerializeField] float sprintStepRadius = 15f;
+        [SerializeField] float stepInterval = 0.5f;
+        [SerializeField] float respawnDelay = 3f;
+
+        CharacterController cc;
+        Health health;
+        float pitch, verticalSpeed, nextStepTime;
+        bool crouched;
+        Vector3 spawnPosition;
+        Quaternion spawnRotation;
+
+        public Vector3 AimPoint => transform.TransformPoint(cc.center);
+        public Vector3 Velocity => cc.velocity;
+        public Vector3 LookDirection => cameraPivot != null ? cameraPivot.forward : transform.forward;
+        public bool IsCrouched => crouched;
+        public IDamageable Damageable => health;
+        public event Action<Stimulus> Emitted;
+
+        void Awake()
+        {
+            cc = GetComponent<CharacterController>();
+            health = GetComponent<Health>();
+            if (cameraPivot == null && Camera.main != null) cameraPivot = Camera.main.transform;
+            if (weapon == null) weapon = GetComponentInChildren<HitscanWeapon>();
+            spawnPosition = transform.position;
+            spawnRotation = transform.rotation;
+        }
+
+        void OnEnable()
+        {
+            PerceptionSystem.RegisterTarget(this);
+            SoundStimulusBus.Register(this);
+            health.Died += OnDied;
+            if (weapon != null) weapon.Fired += ReportShot;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+
+        void OnDisable()
+        {
+            PerceptionSystem.UnregisterTarget(this);
+            SoundStimulusBus.Unregister(this);
+            health.Died -= OnDied;
+            if (weapon != null) weapon.Fired -= ReportShot;
+        }
+
+        void ReportShot(ShotInfo shot) => DangerMap.ReportShot(shot.Origin, shot.End, gameObject);
+
+        void Update()
+        {
+            if (DemoInput.Pressed(KeyCode.Escape)) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+            if (DemoInput.Click && Cursor.lockState != CursorLockMode.Locked) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; return; }
+            if (health.IsDead) return;
+
+            if (Cursor.lockState == CursorLockMode.Locked)
+            {
+                Vector2 look = DemoInput.Look * lookSensitivity;
+                transform.Rotate(0f, look.x, 0f);
+                pitch = Mathf.Clamp(pitch - look.y, -85f, 85f);
+                if (cameraPivot != null) cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            }
+
+            SetCrouch(DemoInput.Crouch);
+            Vector2 input = Vector2.ClampMagnitude(DemoInput.Move, 1f);
+            bool sprinting = DemoInput.Sprint && !crouched && input.y > 0.1f;
+            float speed = crouched ? crouchSpeed : sprinting ? sprintSpeed : walkSpeed;
+            Vector3 move = (transform.right * input.x + transform.forward * input.y) * speed;
+
+            if (cc.isGrounded)
+            {
+                verticalSpeed = -1f;
+                if (DemoInput.Jump && !crouched) verticalSpeed = Mathf.Sqrt(2f * jumpHeight * -Physics.gravity.y);
+            }
+            verticalSpeed += Physics.gravity.y * Time.deltaTime;
+            move.y = verticalSpeed;
+            cc.Move(move * Time.deltaTime);
+
+            float planar = new Vector2(cc.velocity.x, cc.velocity.z).magnitude;
+            if (cc.isGrounded && planar > 0.5f && !crouched && Time.time >= nextStepTime) // crouch-walking is silent
+            {
+                nextStepTime = Time.time + stepInterval;
+                Emitted?.Invoke(new Stimulus
+                {
+                    Type = StimulusType.Footstep, Position = transform.position, Source = gameObject,
+                    Radius = sprinting ? sprintStepRadius : walkStepRadius,
+                });
+            }
+
+            if (weapon == null || Cursor.lockState != CursorLockMode.Locked) return;
+            if (DemoInput.Fire) weapon.TryFire(FireMode.Tap);
+            if (DemoInput.Pressed(KeyCode.R)) weapon.Reload();
+        }
+
+        void SetCrouch(bool crouch)
+        {
+            if (crouch == crouched) return;
+            if (!crouch && Physics.SphereCast(transform.position + Vector3.up * crouchHeight * 0.5f, cc.radius * 0.9f, Vector3.up,
+                    out _, standHeight - crouchHeight * 0.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                return; // no room to stand up
+            crouched = crouch;
+            float h = crouch ? crouchHeight : standHeight;
+            cc.height = h;
+            cc.center = new Vector3(0f, h * 0.5f, 0f);
+            if (cameraPivot != null) cameraPivot.localPosition = new Vector3(0f, h - 0.15f, 0f);
+        }
+
+        void OnDied() => Invoke(nameof(Respawn), respawnDelay);
+
+        void Respawn()
+        {
+            cc.enabled = false; // CharacterController overrides teleports while enabled
+            transform.SetPositionAndRotation(spawnPosition, spawnRotation);
+            cc.enabled = true;
+            health.ResetHealth();
+            if (weapon != null) weapon.Refill();
+        }
+
+        void OnGUI()
+        {
+            float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
+            GUI.Label(new Rect(cx - 5f, cy - 12f, 20f, 24f), "+");
+            string ammo = weapon == null ? "" : weapon.IsReloading ? "  reloading" : $"  ammo {weapon.Ammo}/{weapon.MagSize}";
+            GUI.Label(new Rect(16f, Screen.height - 32f, 400f, 24f), health.IsDead ? "DEAD - respawning" : $"HP {health.Current:0}{ammo}");
+        }
+    }
+}

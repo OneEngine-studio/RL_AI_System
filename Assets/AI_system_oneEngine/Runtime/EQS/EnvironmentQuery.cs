@@ -95,7 +95,7 @@ namespace OneEngine.HybridAI
             facts.Clear();
             firePositions.Clear();
             Vector3 self = brain.Position;
-            var registry = CoverRegistry.Active;
+            var registry = CoverRegistry.For(self);
 
             if (q.UseCoverNodes && registry != null)
             {

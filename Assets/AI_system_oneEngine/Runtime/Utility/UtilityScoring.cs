@@ -83,15 +83,18 @@ namespace OneEngine.HybridAI
 
         /// <summary>
         /// Index of the best-scoring tactic. The current one is multiplied by <paramref name="inertia"/> so near-ties
-        /// do not flip-flop. Raw scores are written to <paramref name="scoresOut"/> when given.
+        /// do not flip-flop. <paramref name="multipliers"/> (indexed by TacticType, e.g. EncounterManager.Multipliers) scale
+        /// each score. Scores before inertia are written to <paramref name="scoresOut"/> when given.
         /// </summary>
-        public static int Pick(List<TacticDefinition> defs, IUtilityContext ctx, int currentIndex, float inertia, float[] scoresOut = null)
+        public static int Pick(List<TacticDefinition> defs, IUtilityContext ctx, int currentIndex, float inertia, float[] scoresOut = null,
+            float[] multipliers = null)
         {
             int best = -1;
             float bestScore = 0f;
             for (int i = 0; i < defs.Count; i++)
             {
                 float s = Score(defs[i], ctx);
+                if (multipliers != null) s *= multipliers[(int)defs[i].Tactic];
                 if (scoresOut != null && i < scoresOut.Length) scoresOut[i] = s;
                 if (i == currentIndex) s *= inertia;
                 if (s > bestScore) { bestScore = s; best = i; }

@@ -15,6 +15,12 @@ namespace OneEngine.HybridAI
         [Min(1f)] public float TurnRate = 360f;
         [Min(0f)] public float PatrolPause = 2f;
 
+        [Header("Stats (0 = keep the Health / HitscanWeapon component's own value)")]
+        [Min(0f)] public float MaxHealth;
+        [Min(0f)] public float WeaponDamage;
+        [Min(0f)] public float RoundsPerSecond;
+        [Min(0f)] public float SpreadDegrees;
+
         [Header("Combat")]
         [Min(0f)] public float PreferredRange = 12f;
         [Min(0f)] public float MaxEngageRange = 40f;

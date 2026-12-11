@@ -33,5 +33,12 @@ namespace OneEngine.HybridAI
         }
 
         public void ResetHealth() => current = maxHealth;
+
+        /// <summary>Sets the maximum and refills to it.</summary>
+        public void SetMax(float max)
+        {
+            maxHealth = Mathf.Max(1f, max);
+            current = maxHealth;
+        }
     }
 }

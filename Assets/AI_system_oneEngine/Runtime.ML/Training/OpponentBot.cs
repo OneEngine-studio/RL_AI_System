@@ -18,6 +18,7 @@ namespace OneEngine.HybridAI.ML.Training
         NavMeshAgent nav;
         Health health;
         Transform opponent;
+        IAIController opponentController;
         float accuracy, nextShot, nextMove;
 
         public Vector3 AimPoint => transform.position + Vector3.up * 1.2f;
@@ -41,6 +42,7 @@ namespace OneEngine.HybridAI.ML.Training
         {
             health.ResetHealth();
             opponent = opponentTransform;
+            opponentController = opponentTransform.GetComponentInParent<IAIController>();
             accuracy = hitChance;
             nav.Warp(position);
             nav.speed = speed;
@@ -67,7 +69,9 @@ namespace OneEngine.HybridAI.ML.Training
 
             if (Time.time < nextShot) return;
             nextShot = Time.time + 1f / shotsPerSecond;
-            Vector3 eye = AimPoint, chest = opponent.position + Vector3.up * 1.2f;
+            // crouched chest sits below the 1 m low cover, so crouching behind it actually protects
+            float chestHeight = opponentController is NavMeshAIController c && c.IsCrouched ? 0.75f : 1.2f;
+            Vector3 eye = AimPoint, chest = opponent.position + Vector3.up * chestHeight;
             if (Vector3.Angle(transform.forward, to) > 10f) return; // still turning
             if (!Physics.Linecast(eye, chest, out var los, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 || los.collider.transform.root != opponent.root) return; // no clear shot

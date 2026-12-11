@@ -16,6 +16,18 @@ namespace OneEngine.HybridAI.Editor
 
         void OnGUI()
         {
+            if (Application.isPlaying)
+            {
+                EditorGUILayout.LabelField("AI tick", $"{AIManager.LastTickMilliseconds:0.000} ms, {AIManager.Brains.Count} agents, {AIManager.LastTickAllocatedBytes} B allocated");
+                var m = EncounterManager.Multipliers;
+                if (m != null)
+                {
+                    var parts = new System.Collections.Generic.List<string>();
+                    for (int i = 0; i < m.Length; i++) if (!Mathf.Approximately(m[i], 1f)) parts.Add($"{(TacticType)i} x{m[i]:0.##}");
+                    EditorGUILayout.LabelField("Adaptation", parts.Count > 0 ? string.Join(", ", parts) : "none active");
+                }
+                EditorGUILayout.Space();
+            }
             var brain = Selection.activeGameObject != null ? Selection.activeGameObject.GetComponentInParent<AIBrain>() : null;
             if (brain == null)
             {

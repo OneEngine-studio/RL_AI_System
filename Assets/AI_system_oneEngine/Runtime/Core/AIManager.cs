@@ -1,5 +1,9 @@
 using System.Collections.Generic;
+using System.Diagnostics;
+using Unity.Profiling;
 using UnityEngine;
+using Object = UnityEngine.Object;
+using Random = UnityEngine.Random;
 
 namespace OneEngine.HybridAI
 {
@@ -17,6 +21,12 @@ namespace OneEngine.HybridAI
         static readonly List<AIBrain> brains = new List<AIBrain>();
         static readonly List<AIBrain> due = new List<AIBrain>();
         static AIManagerRunner runner;
+        static readonly ProfilerMarker TickMarker = new ProfilerMarker("HybridAI.Tick");
+
+        /// <summary>Main-thread cost of the last AI tick (all agents), for budgets and the debugger.</summary>
+        public static float LastTickMilliseconds { get; private set; }
+        /// <summary>Managed bytes allocated during the last AI tick. 0 in steady state.</summary>
+        public static long LastTickAllocatedBytes { get; private set; }
 
         public static IReadOnlyList<AIBrain> Brains => brains;
 
@@ -40,6 +50,15 @@ namespace OneEngine.HybridAI
         public static void Unregister(AIBrain brain) => brains.Remove(brain);
 
         internal static void Tick()
+        {
+            long bytes = System.GC.GetAllocatedBytesForCurrentThread();
+            long start = Stopwatch.GetTimestamp();
+            using (TickMarker.Auto()) TickAll();
+            LastTickMilliseconds = (Stopwatch.GetTimestamp() - start) * 1000f / Stopwatch.Frequency;
+            LastTickAllocatedBytes = System.GC.GetAllocatedBytesForCurrentThread() - bytes;
+        }
+
+        static void TickAll()
         {
             float now = Time.time, dt = Time.deltaTime;
             due.Clear();

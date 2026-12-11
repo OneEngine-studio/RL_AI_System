@@ -78,5 +78,32 @@ namespace OneEngine.HybridAI.ML.Tests
                 AIManager.ForceScripted = false;
             }
         }
+
+        [UnityTest]
+        public IEnumerator Arenas_KeepTheirOwnCover_AndTheTraineeTakesIt()
+        {
+            arenaGo = new GameObject("Arenas");
+            var a = new GameObject("A").AddComponent<TrainingArena>();
+            var b = new GameObject("B").AddComponent<TrainingArena>();
+            a.transform.SetParent(arenaGo.transform, false);
+            b.transform.SetParent(arenaGo.transform, false);
+            b.transform.position = new Vector3(60f, 0f, 0f);
+            for (int i = 0; i < 5; i++) yield return null; // build, move blocks, let carving land, bake
+
+            Assert.Greater(a.CoverRegistry.Nodes.Count, 0, "arena A baked no cover");
+            Assert.Greater(b.CoverRegistry.Nodes.Count, 0, "arena B baked no cover");
+            Assert.AreSame(a.CoverRegistry, CoverRegistry.For(a.transform.position + new Vector3(5f, 0f, -5f)));
+            Assert.AreSame(b.CoverRegistry, CoverRegistry.For(b.transform.position + new Vector3(-5f, 0f, 5f)));
+            foreach (var n in b.CoverRegistry.Nodes)
+                Assert.Less(Mathf.Abs(n.Position.x - 60f), 13f, "arena B's cover leaked outside its area");
+
+            bool tookCover = false;
+            a.Agent.Brain.TacticChanged += (br, t) => { if (t == TacticType.HoldCover) tookCover = true; };
+            b.Agent.Brain.TacticChanged += (br, t) => { if (t == TacticType.HoldCover) tookCover = true; };
+            Time.timeScale = 4f;
+            float end = Time.time + 60f;
+            while (!tookCover && Time.time < end) yield return null;
+            Assert.IsTrue(tookCover, "the trainee never chose Hold Cover in 60 game seconds");
+        }
     }
 }

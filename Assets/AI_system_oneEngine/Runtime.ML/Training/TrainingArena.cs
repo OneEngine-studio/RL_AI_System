@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.AI.Navigation;
 using Unity.InferenceEngine;
@@ -34,7 +35,7 @@ namespace OneEngine.HybridAI.ML.Training
         [SerializeField] string behaviorName = CombatMicroAgent.DefaultBehaviorName;
         [SerializeField] ModelAsset model;
         [SerializeField] BehaviorType behaviorType = BehaviorType.Default;
-        [Tooltip("Optional. Must contain an Engage tactic. Empty = a built-in engage-only training archetype.")]
+        [Tooltip("Optional. Empty = the default Grunt tactics (cover, suppress, flank, retreat) with the demo Grunt's aim.")]
         [SerializeField] EnemyArchetype archetype;
         [Tooltip("Decision steps (50 per second) before an episode times out.")]
         [SerializeField, Min(100)] int maxStep = 3000;
@@ -52,6 +53,8 @@ namespace OneEngine.HybridAI.ML.Training
         CombatMicroAgent agent;
         AIBrain brain;
         OpponentBot bot;
+        CoverRegistry coverRegistry;
+        Coroutine rebake;
         float episodeStart;
         bool finishing;
 
@@ -88,12 +91,9 @@ namespace OneEngine.HybridAI.ML.Training
             if (trainingArchetype != null) return trainingArchetype;
             trainingArchetype = ScriptableObject.CreateInstance<EnemyArchetype>();
             trainingArchetype.name = "TrainingArchetype";
-            trainingArchetype.MemorySeconds = 120f; // the arena is the whole world: never forget the opponent
+            // MemorySeconds stays at the Grunt's 8 s: the tactic timing curves are scaled by it.
             trainingArchetype.AimErrorDegrees = 6f; // as the demo Grunt: the policy must win by positioning, not aimbot
-            var engage = new TacticDefinition { Tactic = TacticType.Engage, Weight = 1f };
-            engage.Considerations.Add(new Consideration(ConsiderationInput.TargetDetected, AnimationCurve.Linear(0f, 0f, 1f, 1f)));
-            trainingArchetype.Tactics = new List<TacticDefinition> { new TacticDefinition { Tactic = TacticType.Patrol, Weight = 0.1f }, engage };
-            return trainingArchetype;
+            return trainingArchetype; // default tactics: the full macro layer, so the policy trains under cover/suppress/flank/retreat
         }
 
         void BuildLevel()
@@ -112,6 +112,8 @@ namespace OneEngine.HybridAI.ML.Training
             surface.collectObjects = CollectObjects.Children;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surface.BuildNavMesh(); // before the cover: blocks carve the NavMesh as they move
+            coverRegistry = gameObject.AddComponent<CoverRegistry>();
+            coverRegistry.LimitTo(new Vector3(size, 6f, size));
 
             for (int i = 0; i < coverBlocks; i++)
             {
@@ -183,6 +185,9 @@ namespace OneEngine.HybridAI.ML.Training
                 c.localRotation = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 180f), 0f);
             }
             Physics.SyncTransforms();
+            coverRegistry.Clear(); // stale until the NavMesh carving catches up; the macro layer fights in the open meanwhile
+            if (rebake != null) StopCoroutine(rebake);
+            rebake = StartCoroutine(RebakeCover());
 
             Vector3 a = FreePoint(half), b = a;
             for (int tries = 0; tries < 20; tries++)
@@ -197,6 +202,16 @@ namespace OneEngine.HybridAI.ML.Training
             bot.ResetBot(b, brain.transform, speed, accuracy);
             brain.Perceiver.ForceDetect(bot, bot.AimPoint, Time.time); // the fight starts now; the macro layer goes straight to Engage
         }
+
+        IEnumerator RebakeCover()
+        {
+            yield return null; // NavMeshObstacle carving applies at the end of the frame the blocks moved
+            yield return null;
+            coverRegistry.Bake();
+            rebake = null;
+        }
+
+        public CoverRegistry CoverRegistry => coverRegistry;
 
         Vector3 FreePoint(float half)
         {
