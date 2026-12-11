@@ -1,0 +1,14 @@
+{
+    "name": "OneEngine.HybridAI.Editor",
+    "rootNamespace": "OneEngine.HybridAI.Editor",
+    "references": ["OneEngine.HybridAI"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

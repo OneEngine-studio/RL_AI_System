@@ -1,0 +1,14 @@
+{
+    "name": "OneEngine.HybridAI.StarterAssets",
+    "rootNamespace": "OneEngine.HybridAI.Integrations",
+    "references": ["OneEngine.HybridAI", "Unity.StarterAssets", "Unity.InputSystem"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": ["HYBRIDAI_STARTERASSETS"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
