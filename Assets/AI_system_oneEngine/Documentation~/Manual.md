@@ -54,10 +54,23 @@ Everything is under `Assets/AI_system_oneEngine`. The code lives in the `OneEngi
 To use your own character model, keep the components and replace the `Body` child with your model. Then:
 - Add **Enemy Animator** to the enemy root. It finds the Animator in the children and turns root motion off.
 - Set the NavMeshAIController's **Crouch Visual** to the model, or clear it if your controller has a crouch animation.
+  Crouching always lowers the hitbox, so shots over a crouched enemy miss.
 - In code, `HybridEnemyFactory.Create(position, archetype, material, modelPrefab)` does this for you.
   The demo bot is `Demo/Prefabs/EnemyBot.prefab`.
 
 To use your own locomotion, implement `IAIController` instead of using NavMeshAIController.
+
+### Optional combat components
+Add these to the enemy root. The demo bots have both.
+- **Hit Reactions:** a single hit that removes at least 25% of max health (a grenade, a sniper round) knocks the body
+  back. A hit in the open sometimes triggers a sideways dodge roll (30% chance, 6 s cooldown, never from cover or
+  while crouched). Both move the body with `NavMeshAIController.Dash`.
+- **Grenade Thrower:** when the target has been out of sight for 1.5–8 s, at 6–22 m, the enemy throws a grenade at
+  its last known position to flush it out of cover. It calls "Grenade out!" and marks the landing zone on the DangerMap
+  so squadmates keep clear, and it won't throw if a squadmate is inside the blast. The blast does 60 damage, falling
+  off over 5 m, and anything solid between the blast and a victim blocks it. The cooldown is 15 s.
+
+The weapon flags hits in the top 0.3 m of a collider as headshots (`DamageInfo.IsHeadshot`).
 
 ### Animator parameters
 Enemy Animator writes only the parameters your controller has:
@@ -65,20 +78,30 @@ Enemy Animator writes only the parameters your controller has:
 | Parameter | Type | Value |
 |---|---|---|
 | `Speed` | float | ground speed in m/s (walk about 2, run about 5) |
-| `MoveX`, `MoveZ` | float | local velocity in m/s, for an 8-way strafe blend tree |
+| `MoveX`, `MoveZ` | float | local velocity in m/s, for a directional (2D) blend tree |
+| `AimPitch` | float | weapon pitch in degrees, up positive |
 | `MotionSpeed` | float | always 1 (Starter Assets controllers) |
 | `Grounded` | bool | always true |
 | `Crouch` | bool | the AI is crouched behind low cover |
 | `Reload` | bool | the weapon is reloading |
 | `Fire` | trigger | each shot |
 | `Hit` | trigger | took damage and survived |
+| `HitHead` | trigger | headshot and survived (falls back to `Hit` when missing) |
+| `FullBody` | bool | a roll or knockback owns the body; empty the upper-body layer |
+| `Roll`, `Knockback` | trigger | fired by Hit Reactions |
+| `Throw` | trigger | fired by Grenade Thrower |
 | `Dead` | bool | died; without it the Animator is frozen and the body tips over |
 
 ### Animations a full enemy needs
-The demo bot (`Demo/Art/Animations/EnemyPistol.controller`) has idle, walk, jog and sprint, crouch idle and walk,
-pistol aim, shoot and reload on an upper-body layer, a hit reaction, and a death. All of these are CC0 clips from
-Quaternius' Universal Animation Library. It has no strafe or backward clips, so while it strafes it plays the forward
-walk, and it carries a pistol rather than a rifle. A full enemy should have humanoid clips for:
+The demo bot (`Demo/Art/Animations/EnemyPistol.controller`) has:
+- directional locomotion (idle, walk, jog, sprint; backwards plays walk and jog in reverse)
+- crouch idle and walk
+- roll, knockback and death
+- on an upper-body layer: pistol aim blended from down to up, shoot, reload, chest and head hits, and a grenade throw
+
+All of these are CC0 clips from Quaternius' Universal Animation Library. It has no strafe clips, so it plays the
+forward walk while moving sideways, and it carries a pistol rather than a rifle. A full enemy should have humanoid
+clips for:
 - **Locomotion, rifle held:** idle, walk and run in 8 directions (forward, back, left, right and the diagonals), for
   the `MoveX`/`MoveZ` strafe blend tree. The micro layer strafes and backs off while it keeps aiming.
 - **Crouch:** crouch idle plus crouch walk in 8 directions, for low cover.
@@ -199,7 +222,7 @@ the default.
   already uses.
 - Player adaptation tracks three statistics. There is no headshot rate and no persistence between sessions. The
   tracker is `[Serializable]`, so `JsonUtility` can save it.
-- The demo bot has no strafe or backward animations and aims only straight ahead (no up/down aim blend). See
+- The demo bot has no strafe animations and shoots with the straight-ahead pistol pose. See
   "Animations a full enemy needs".
 - One included ML model. Per-archetype fine-tuning is described in the training guide but no models for it are
   included.

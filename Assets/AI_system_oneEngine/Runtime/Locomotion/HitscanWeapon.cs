@@ -15,6 +15,8 @@ namespace OneEngine.HybridAI
         [SerializeField] float range = 100f;
         [SerializeField, Min(0f)] float spreadDegrees = 1f;
         [SerializeField] LayerMask hitMask = Physics.DefaultRaycastLayers;
+        [Tooltip("Hits this close to the top of the hit collider count as headshots (DamageInfo.IsHeadshot).")]
+        [SerializeField, Min(0f)] float headZone = 0.3f;
 
         [Header("Sound (AI hearing radius, metres)")]
         [SerializeField] float gunshotRadius = 40f;
@@ -115,6 +117,7 @@ namespace OneEngine.HybridAI
                     Point = hit.point,
                     Direction = dir,
                     Instigator = transform.root.gameObject,
+                    IsHeadshot = hit.point.y >= hit.collider.bounds.max.y - headZone,
                 });
             }
 

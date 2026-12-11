@@ -19,6 +19,8 @@ namespace OneEngine.HybridAI
         [SerializeField, Range(0.1f, 1f)] float crouchSpeedMultiplier = 0.5f;
 
         NavMeshAgent agent;
+        CapsuleCollider hitbox;
+        float hitboxHeight;
         Vector3 aimPoint;
         float aimRate;
         int aimFrame = -10;
@@ -29,10 +31,31 @@ namespace OneEngine.HybridAI
         Vector3 lastDestination = Vector3.positiveInfinity;
         Vector3 visualBaseScale = Vector3.one, pivotBasePos;
         Vector3 lastPosition, velocity;
+        Vector3 dashVelocity;
+        float dashEnd = -1f;
+        bool dashFace;
 
         public Vector3 Velocity => velocity;
         public bool IsCrouched => crouched;
         public Transform AimPivot => aimPivot;
+        /// <summary>True while a <see cref="Dash"/> (roll, knockback) owns the body.</summary>
+        public bool IsDashing => Time.time < dashEnd;
+
+        /// <summary>
+        /// Moves the body <paramref name="distance"/> metres along <paramref name="direction"/> over <paramref name="duration"/> seconds,
+        /// ignoring move and aim requests meanwhile. <paramref name="face"/> turns the body along the dash (a roll).
+        /// </summary>
+        public void Dash(Vector3 direction, float distance, float duration, bool face)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 1e-4f || duration <= 0f || !agent.isOnNavMesh) return;
+            agent.ResetPath();
+            lastDestination = Vector3.positiveInfinity;
+            localActive = false;
+            dashVelocity = direction.normalized * (distance / duration);
+            dashEnd = Time.time + duration;
+            dashFace = face;
+        }
 
         internal void Configure(Transform pivot, Transform visual) { aimPivot = pivot; crouchVisual = visual; }
 
@@ -40,6 +63,7 @@ namespace OneEngine.HybridAI
         {
             agent = GetComponent<NavMeshAgent>();
             agent.updateRotation = false;
+            if (TryGetComponent(out hitbox)) hitboxHeight = hitbox.height;
             if (crouchVisual != null) visualBaseScale = crouchVisual.localScale;
             if (aimPivot != null) pivotBasePos = aimPivot.localPosition;
             lastPosition = transform.position;
@@ -49,6 +73,7 @@ namespace OneEngine.HybridAI
 
         public void MoveTo(Vector3 worldPos, float speed)
         {
+            if (IsDashing) return;
             localActive = false;
             if (!agent.isOnNavMesh) return;
             agent.isStopped = false;
@@ -62,6 +87,7 @@ namespace OneEngine.HybridAI
 
         public void SetLocalMove(Vector2 local, float speed)
         {
+            if (IsDashing) return;
             if (agent.isOnNavMesh && agent.hasPath) agent.ResetPath();
             lastDestination = Vector3.positiveInfinity;
             localMove = Vector2.ClampMagnitude(local, 1f);
@@ -83,6 +109,11 @@ namespace OneEngine.HybridAI
             float s = crouch ? crouchHeightScale : 1f;
             if (crouchVisual != null) crouchVisual.localScale = new Vector3(visualBaseScale.x, visualBaseScale.y * s, visualBaseScale.z);
             if (aimPivot != null) aimPivot.localPosition = new Vector3(pivotBasePos.x, pivotBasePos.y * s, pivotBasePos.z);
+            if (hitbox != null) // shots over a crouched body must miss
+            {
+                hitbox.height = hitboxHeight * s;
+                hitbox.center = new Vector3(hitbox.center.x, hitbox.height * 0.5f, hitbox.center.z);
+            }
         }
 
         public void Stop()
@@ -96,6 +127,15 @@ namespace OneEngine.HybridAI
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+
+            if (IsDashing)
+            {
+                if (agent.isOnNavMesh) agent.Move(dashVelocity * dt);
+                if (dashFace) transform.rotation = Quaternion.LookRotation(dashVelocity);
+                velocity = (transform.position - lastPosition) / dt;
+                lastPosition = transform.position;
+                return;
+            }
 
             if (localActive && agent.isOnNavMesh && localMove != Vector2.zero)
                 agent.Move(transform.TransformDirection(new Vector3(localMove.x, 0f, localMove.y)) * (localSpeed * SpeedScale * dt));

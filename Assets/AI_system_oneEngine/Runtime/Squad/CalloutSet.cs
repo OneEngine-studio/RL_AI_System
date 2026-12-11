@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace OneEngine.HybridAI
 {
-    public enum CalloutType { Contact, Flanking, Suppressing, Reloading, Pushing, Retreating, ManDown, TargetLost }
+    public enum CalloutType { Contact, Flanking, Suppressing, Reloading, Pushing, Retreating, ManDown, TargetLost, Grenade }
 
     /// <summary>Voice lines and subtitles per callout. Lines may contain {side} (left/right). Without an asset, built-in subtitles are used.</summary>
     [CreateAssetMenu(fileName = "CalloutSet", menuName = "OneEngine/Hybrid AI/Callout Set")]
@@ -32,6 +32,7 @@ namespace OneEngine.HybridAI
                 case CalloutType.Retreating: return "Falling back!";
                 case CalloutType.ManDown: return "Man down!";
                 case CalloutType.TargetLost: return "Lost visual!";
+                case CalloutType.Grenade: return "Grenade out!";
                 default: return type.ToString();
             }
         }

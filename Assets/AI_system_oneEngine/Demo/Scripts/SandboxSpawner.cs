@@ -39,6 +39,11 @@ namespace OneEngine.HybridAI.Demo
 
             var enemy = HybridEnemyFactory.Create(nav.position, archetypes[index], index < materials.Length ? materials[index] : null, model);
             enemy.name = archetypes[index].name;
+            if (model != null) // the animated bot also rolls, staggers and throws grenades
+            {
+                enemy.AddComponent<HitReactions>();
+                enemy.AddComponent<GrenadeThrower>();
+            }
             if (squad != null)
             {
                 enemy.transform.SetParent(squad.transform, true);

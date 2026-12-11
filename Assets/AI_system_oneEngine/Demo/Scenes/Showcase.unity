@@ -606,6 +606,7 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967291
+  headZone: 0.3
   gunshotRadius: 40
   reloadSoundRadius: 8
   audioSource: {fileID: 0}
@@ -621,6 +622,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 731164915}
     m_Modifications:
+    - target: {fileID: 307727773101703986, guid: c52d525cde009c34ca1503ab7bffba10, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f655a0c12c042ee45b1281496a04259e, type: 2}
+    - target: {fileID: 3487500696983819843, guid: c52d525cde009c34ca1503ab7bffba10, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f655a0c12c042ee45b1281496a04259e, type: 2}
     - target: {fileID: 3653357422044278348, guid: c52d525cde009c34ca1503ab7bffba10, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -1183,6 +1192,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 746906152}
     m_Modifications:
+    - target: {fileID: 307727773101703986, guid: c52d525cde009c34ca1503ab7bffba10, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 64e5081f6f7cc294792624a22c571652, type: 2}
+    - target: {fileID: 3487500696983819843, guid: c52d525cde009c34ca1503ab7bffba10, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 64e5081f6f7cc294792624a22c571652, type: 2}
     - target: {fileID: 3653357422044278348, guid: c52d525cde009c34ca1503ab7bffba10, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -3959,6 +3976,7 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967291
+  headZone: 0.3
   gunshotRadius: 40
   reloadSoundRadius: 8
   audioSource: {fileID: 0}
@@ -4128,6 +4146,7 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967291
+  headZone: 0.3
   gunshotRadius: 40
   reloadSoundRadius: 8
   audioSource: {fileID: 0}
@@ -4255,6 +4274,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1201661360}
     m_Modifications:
+    - target: {fileID: 307727773101703986, guid: c52d525cde009c34ca1503ab7bffba10, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e45cd651e34312247a58cc9dc2b11374, type: 2}
+    - target: {fileID: 3487500696983819843, guid: c52d525cde009c34ca1503ab7bffba10, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e45cd651e34312247a58cc9dc2b11374, type: 2}
     - target: {fileID: 3653357422044278348, guid: c52d525cde009c34ca1503ab7bffba10, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -4623,6 +4650,8 @@ GameObject:
   - component: {fileID: 731164911}
   - component: {fileID: 731164910}
   - component: {fileID: 731164916}
+  - component: {fileID: 731164918}
+  - component: {fileID: 731164917}
   m_Layer: 0
   m_Name: Enemy_Grunt
   m_TagString: Untagged
@@ -4758,6 +4787,47 @@ MonoBehaviour:
   m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.EnemyAnimator
   animator: {fileID: 153616475}
   damping: 0.1
+--- !u!114 &731164917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 731164909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f22470afb618ccc4b9da2f22eb9c4db0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.GrenadeThrower
+  damage: 60
+  radius: 5
+  fuseSeconds: 2.5
+  minRange: 6
+  maxRange: 22
+  cooldown: 15
+  hiddenSeconds: 1.5
+  maxHiddenSeconds: 8
+  releaseDelay: 0.45
+  grenadeMaterial: {fileID: 0}
+--- !u!114 &731164918
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 731164909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17900be36bd173c46bdbaa33efcfc78e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.HitReactions
+  knockbackFraction: 0.25
+  knockbackDistance: 1.5
+  knockbackSeconds: 0.6
+  rollChance: 0.3
+  rollCooldown: 6
+  rollDistance: 3.5
+  rollSeconds: 1.2
 --- !u!1 &735511596
 GameObject:
   m_ObjectHideFlags: 0
@@ -4978,6 +5048,8 @@ GameObject:
   - component: {fileID: 746906154}
   - component: {fileID: 746906153}
   - component: {fileID: 746906158}
+  - component: {fileID: 746906160}
+  - component: {fileID: 746906159}
   m_Layer: 0
   m_Name: Enemy_Rusher
   m_TagString: Untagged
@@ -5109,6 +5181,47 @@ MonoBehaviour:
   m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.EnemyAnimator
   animator: {fileID: 263232279}
   damping: 0.1
+--- !u!114 &746906159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 746906151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f22470afb618ccc4b9da2f22eb9c4db0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.GrenadeThrower
+  damage: 60
+  radius: 5
+  fuseSeconds: 2.5
+  minRange: 6
+  maxRange: 22
+  cooldown: 15
+  hiddenSeconds: 1.5
+  maxHiddenSeconds: 8
+  releaseDelay: 0.45
+  grenadeMaterial: {fileID: 0}
+--- !u!114 &746906160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 746906151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17900be36bd173c46bdbaa33efcfc78e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.HitReactions
+  knockbackFraction: 0.25
+  knockbackDistance: 1.5
+  knockbackSeconds: 0.6
+  rollChance: 0.3
+  rollCooldown: 6
+  rollDistance: 3.5
+  rollSeconds: 1.2
 --- !u!1 &769774003
 GameObject:
   m_ObjectHideFlags: 0
@@ -5179,6 +5292,7 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967291
+  headZone: 0.3
   gunshotRadius: 40
   reloadSoundRadius: 8
   audioSource: {fileID: 0}
@@ -5807,6 +5921,8 @@ GameObject:
   - component: {fileID: 1069758832}
   - component: {fileID: 1069758831}
   - component: {fileID: 1069758836}
+  - component: {fileID: 1069758838}
+  - component: {fileID: 1069758837}
   m_Layer: 0
   m_Name: Enemy_Sniper
   m_TagString: Untagged
@@ -5938,6 +6054,47 @@ MonoBehaviour:
   m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.EnemyAnimator
   animator: {fileID: 1376393504}
   damping: 0.1
+--- !u!114 &1069758837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1069758829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f22470afb618ccc4b9da2f22eb9c4db0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.GrenadeThrower
+  damage: 60
+  radius: 5
+  fuseSeconds: 2.5
+  minRange: 6
+  maxRange: 22
+  cooldown: 15
+  hiddenSeconds: 1.5
+  maxHiddenSeconds: 8
+  releaseDelay: 0.45
+  grenadeMaterial: {fileID: 0}
+--- !u!114 &1069758838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1069758829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17900be36bd173c46bdbaa33efcfc78e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.HitReactions
+  knockbackFraction: 0.25
+  knockbackDistance: 1.5
+  knockbackSeconds: 0.6
+  rollChance: 0.3
+  rollCooldown: 6
+  rollDistance: 3.5
+  rollSeconds: 1.2
 --- !u!1 &1100366162
 GameObject:
   m_ObjectHideFlags: 0
@@ -6129,6 +6286,8 @@ GameObject:
   - component: {fileID: 1201661362}
   - component: {fileID: 1201661361}
   - component: {fileID: 1201661366}
+  - component: {fileID: 1201661368}
+  - component: {fileID: 1201661367}
   m_Layer: 0
   m_Name: Enemy_Heavy
   m_TagString: Untagged
@@ -6260,6 +6419,47 @@ MonoBehaviour:
   m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.EnemyAnimator
   animator: {fileID: 570654034}
   damping: 0.1
+--- !u!114 &1201661367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1201661359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f22470afb618ccc4b9da2f22eb9c4db0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.GrenadeThrower
+  damage: 60
+  radius: 5
+  fuseSeconds: 2.5
+  minRange: 6
+  maxRange: 22
+  cooldown: 15
+  hiddenSeconds: 1.5
+  maxHiddenSeconds: 8
+  releaseDelay: 0.45
+  grenadeMaterial: {fileID: 0}
+--- !u!114 &1201661368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1201661359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17900be36bd173c46bdbaa33efcfc78e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.HitReactions
+  knockbackFraction: 0.25
+  knockbackDistance: 1.5
+  knockbackSeconds: 0.6
+  rollChance: 0.3
+  rollCooldown: 6
+  rollDistance: 3.5
+  rollSeconds: 1.2
 --- !u!1 &1233089931
 GameObject:
   m_ObjectHideFlags: 0
@@ -7003,6 +7203,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1069758830}
     m_Modifications:
+    - target: {fileID: 307727773101703986, guid: c52d525cde009c34ca1503ab7bffba10, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 930b85ae5c4f27d46a35e93ebed3f0f8, type: 2}
+    - target: {fileID: 3487500696983819843, guid: c52d525cde009c34ca1503ab7bffba10, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 930b85ae5c4f27d46a35e93ebed3f0f8, type: 2}
     - target: {fileID: 3653357422044278348, guid: c52d525cde009c34ca1503ab7bffba10, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -7453,6 +7661,7 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967291
+  headZone: 0.3
   gunshotRadius: 40
   reloadSoundRadius: 8
   audioSource: {fileID: 0}
