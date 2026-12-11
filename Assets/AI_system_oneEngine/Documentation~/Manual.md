@@ -1,4 +1,4 @@
-# Hybrid Enemy AI: Manual
+# Tactica: Hybrid Enemy AI (v1.0): Manual
 
 Enemy AI for shooters in Unity 6. A **macro layer** decides what to do: utility AI picks a tactic, a behaviour tree runs
 it, and an environment query picks the position. A **micro layer** handles the fight itself: strafing, aim lead,
