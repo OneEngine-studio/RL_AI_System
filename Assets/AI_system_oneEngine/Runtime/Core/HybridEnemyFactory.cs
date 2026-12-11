@@ -3,10 +3,13 @@ using UnityEngine.AI;
 
 namespace OneEngine.HybridAI
 {
-    /// <summary>Builds a ready-to-run enemy from primitives (NavMesh body, health, hitscan weapon, brain). Swap the visuals for your model.</summary>
+    /// <summary>
+    /// Builds a ready-to-run enemy (NavMesh body, health, hitscan weapon, brain). The body is a capsule,
+    /// or an instance of <c>model</c> (a character with an Animator) driven by <see cref="EnemyAnimator"/>.
+    /// </summary>
     public static class HybridEnemyFactory
     {
-        public static GameObject Create(Vector3 position, EnemyArchetype archetype = null, Material material = null)
+        public static GameObject Create(Vector3 position, EnemyArchetype archetype = null, Material material = null, GameObject model = null)
         {
             var root = new GameObject("Hybrid Enemy");
             root.SetActive(false); // configure fully before Awake runs
@@ -24,7 +27,8 @@ namespace OneEngine.HybridAI
             capsule.radius = 0.4f;
             capsule.center = new Vector3(0f, 0.9f, 0f);
 
-            var body = Primitive(PrimitiveType.Capsule, "Body", root.transform, new Vector3(0f, 0.9f, 0f), new Vector3(0.8f, 0.9f, 0.8f), material);
+            var body = model != null ? Model(model, root.transform, material)
+                : Primitive(PrimitiveType.Capsule, "Body", root.transform, new Vector3(0f, 0.9f, 0f), new Vector3(0.8f, 0.9f, 0.8f), material);
             var pivot = new GameObject("AimPivot").transform;
             pivot.SetParent(root.transform, false);
             pivot.localPosition = new Vector3(0f, 1.5f, 0f);
@@ -37,9 +41,25 @@ namespace OneEngine.HybridAI
             root.AddComponent<Health>();
             root.AddComponent<NavMeshAIController>().Configure(pivot, body);
             root.AddComponent<AIBrain>().Configure(archetype, pivot);
+            if (model != null) root.AddComponent<EnemyAnimator>();
 
             root.SetActive(true);
             return root;
+        }
+
+        static Transform Model(GameObject model, Transform parent, Material material)
+        {
+            var go = Object.Instantiate(model, parent, false);
+            go.name = "Model";
+            foreach (var c in go.GetComponentsInChildren<Collider>()) Object.Destroy(c); // the root capsule is the hitbox
+            if (material != null)
+                foreach (var r in go.GetComponentsInChildren<Renderer>())
+                {
+                    var mats = r.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++) mats[i] = material;
+                    r.sharedMaterials = mats;
+                }
+            return go.transform;
         }
 
         static Transform Primitive(PrimitiveType type, string name, Transform parent, Vector3 localPos, Vector3 scale, Material material)

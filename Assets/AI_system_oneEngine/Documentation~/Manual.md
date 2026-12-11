@@ -51,8 +51,39 @@ Everything is under `Assets/AI_system_oneEngine`. The code lives in the `OneEngi
 6. For squads, put enemies under a GameObject with a **Squad Coordinator**. They join it automatically. Add
    **Callout Subtitles** to show their callouts.
 
-To use your own character model, keep the components and replace the `Body` and `Weapon` children. To use your own
-locomotion, implement `IAIController` instead of using NavMeshAIController.
+To use your own character model, keep the components and replace the `Body` child with your model. Then:
+- Add **Enemy Animator** to the enemy root. It finds the Animator in the children and turns root motion off.
+- Set the NavMeshAIController's **Crouch Visual** to the model, or clear it if your controller has a crouch animation.
+- In code, `HybridEnemyFactory.Create(position, archetype, material, modelPrefab)` does this for you.
+  The demo bot is `Demo/Prefabs/EnemyBot.prefab`.
+
+To use your own locomotion, implement `IAIController` instead of using NavMeshAIController.
+
+### Animator parameters
+Enemy Animator writes only the parameters your controller has:
+
+| Parameter | Type | Value |
+|---|---|---|
+| `Speed` | float | ground speed in m/s (walk about 2, run about 5) |
+| `MoveX`, `MoveZ` | float | local velocity in m/s, for an 8-way strafe blend tree |
+| `MotionSpeed` | float | always 1 (Starter Assets controllers) |
+| `Grounded` | bool | always true |
+| `Crouch` | bool | the AI is crouched behind low cover |
+| `Fire` | trigger | each shot |
+| `Hit` | trigger | took damage and survived |
+| `Dead` | bool | died; without it the Animator is frozen and the body tips over |
+
+### Animations a full enemy needs
+The demo bot has only idle, walk and run. While it strafes it plays the forward walk, it crouches by squashing, and it
+has no aim, fire or death animation. A shipped enemy should have humanoid clips for:
+- **Locomotion, rifle held:** idle, walk and run in 8 directions (forward, back, left, right and the diagonals), for
+  the `MoveX`/`MoveZ` strafe blend tree. The micro layer strafes and backs off while it keeps aiming.
+- **Crouch:** crouch idle plus crouch walk in 8 directions, for low cover.
+- **Upper-body aim:** aim poses (or an aim offset blend for pitch), on a masked layer so they work while moving.
+- **Fire and reload:** fire recoil (additive) and a reload clip, upper body.
+- **Cover:** peek left and right from high cover, and pop up from low cover.
+- **Reactions:** hit react front/back/left/right, plus 2–3 death clips or a ragdoll.
+- **Optional:** turn in place (90° and 180°), throw a grenade, and a hand signal for squad callouts.
 
 ## Connecting your player
 Enemies see, hear and shoot anything that implements these interfaces from `Runtime/Interfaces`:
@@ -165,5 +196,7 @@ the default.
   already uses.
 - Player adaptation tracks three statistics. There is no headshot rate and no persistence between sessions. The
   tracker is `[Serializable]`, so `JsonUtility` can save it.
+- The demo bot is the Starter Assets robot (see Third-Party Notices) with three clips. See "Animations a full enemy
+  needs".
 - One included ML model. Per-archetype fine-tuning is described in the training guide but no models for it are
   included.

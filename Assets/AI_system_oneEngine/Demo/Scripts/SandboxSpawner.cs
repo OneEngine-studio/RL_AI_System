@@ -12,6 +12,8 @@ namespace OneEngine.HybridAI.Demo
     {
         [SerializeField] EnemyArchetype[] archetypes = new EnemyArchetype[4];
         [SerializeField] Material[] materials = new Material[4];
+        [Tooltip("Optional character model (with Animator). Empty = capsule.")]
+        [SerializeField] GameObject model;
         [SerializeField] SquadCoordinator squad;
         [SerializeField] float maxSpawnDistance = 40f;
         [SerializeField, Min(1)] int maxEnemies = 30;
@@ -35,7 +37,7 @@ namespace OneEngine.HybridAI.Demo
             if (!Physics.Raycast(cam.transform.position, cam.transform.forward, out var hit, maxSpawnDistance)) return null;
             if (!UnityEngine.AI.NavMesh.SamplePosition(hit.point, out var nav, 2f, UnityEngine.AI.NavMesh.AllAreas)) return null;
 
-            var enemy = HybridEnemyFactory.Create(nav.position, archetypes[index], index < materials.Length ? materials[index] : null);
+            var enemy = HybridEnemyFactory.Create(nav.position, archetypes[index], index < materials.Length ? materials[index] : null, model);
             enemy.name = archetypes[index].name;
             if (squad != null)
             {
