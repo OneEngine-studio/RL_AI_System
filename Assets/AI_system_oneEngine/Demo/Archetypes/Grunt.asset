@@ -1,0 +1,162 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f721148c06673004897bc8eaba4f61d5, type: 3}
+  m_Name: Grunt
+  m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.EnemyArchetype
+  WalkSpeed: 1.8
+  RunSpeed: 4.5
+  StrafeSpeed: 2.5
+  TurnRate: 360
+  PatrolPause: 2
+  PreferredRange: 12
+  MaxEngageRange: 40
+  AimErrorDegrees: 2
+  FireConeDegrees: 6
+  LeashRadius: 2
+  Perception:
+    SightRange: 30
+    CentralHalfAngle: 30
+    PeripheralHalfAngle: 70
+    CentralRate: 2.5
+    PeripheralRate: 0.6
+    DistanceFalloff:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0.15
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    CrouchMultiplier: 0.5
+    MovingMultiplier: 1.5
+    DecayRate: 0.25
+    SuspicionThreshold: 0.5
+    EyeHeight: 1.6
+    SightBlockers:
+      serializedVersion: 2
+      m_Bits: 4294967291
+    HearingMultiplier: 1
+  MemorySeconds: 8
+  UtilityInterval: 0.25
+  DecisionInterval: 0.1
+  TacticInertia: 1.1
+  MinCommitTime: 0.75
+  Tactics:
+  - Tactic: 0
+    Weight: 0.2
+    Considerations: []
+  - Tactic: 1
+    Weight: 0.6
+    Considerations:
+    - Input: 5
+      Curve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 1
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 1
+          inSlope: 1
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+  - Tactic: 2
+    Weight: 1
+    Considerations:
+    - Input: 2
+      Curve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 1
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 1
+          inSlope: 1
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+    - Input: 4
+      Curve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.6
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
