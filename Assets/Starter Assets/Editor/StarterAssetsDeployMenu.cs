@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
-using Cinemachine;
+using Unity.Cinemachine;
 
 namespace StarterAssets
 {
@@ -34,7 +34,7 @@ namespace StarterAssets
 
             if (!vcam)
             {
-                if (TryLocatePrefab(CinemachineVirtualCameraName, new string[]{prefabFolder}, new[] { typeof(CinemachineVirtualCamera) }, out GameObject vcamPrefab, out string _))
+                if (TryLocatePrefab(CinemachineVirtualCameraName, new string[]{prefabFolder}, new[] { typeof(CinemachineCamera) }, out GameObject vcamPrefab, out string _))
                 {
                     HandleInstantiatingPrefab(vcamPrefab, out vcam);
                     _cinemachineVirtualCamera = vcam;
@@ -90,11 +90,11 @@ namespace StarterAssets
         private static void CheckVirtualCameraFollowReference(GameObject target,
             GameObject cinemachineVirtualCamera)
         {
-            var serializedObject =
-                new SerializedObject(cinemachineVirtualCamera.GetComponent<CinemachineVirtualCamera>());
-            var serializedProperty = serializedObject.FindProperty("m_Follow");
-            serializedProperty.objectReferenceValue = target.transform;
-            serializedObject.ApplyModifiedProperties();
+            // Ported to Cinemachine 3: CinemachineVirtualCamera.m_Follow became CinemachineCamera.Target.TrackingTarget
+            var cam = cinemachineVirtualCamera.GetComponent<CinemachineCamera>();
+            Undo.RecordObject(cam, "Set Cinemachine Follow Target");
+            cam.Target.TrackingTarget = target.transform;
+            EditorUtility.SetDirty(cam);
         }
 
         private static bool TryLocatePrefab(string name, string[] inFolders, System.Type[] requiredComponentTypes, out GameObject prefab, out string path)
