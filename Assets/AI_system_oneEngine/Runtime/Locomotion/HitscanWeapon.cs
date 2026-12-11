@@ -69,6 +69,22 @@ namespace OneEngine.HybridAI
             Emit(StimulusType.Reload, reloadSoundRadius);
         }
 
+        /// <summary>Set the weapon's stats from code (factories, training arenas).</summary>
+        public void Configure(float damagePerShot, float shotsPerSecond, float spread)
+        {
+            damage = damagePerShot;
+            roundsPerSecond = Mathf.Max(0.1f, shotsPerSecond);
+            spreadDegrees = Mathf.Max(0f, spread);
+        }
+
+        /// <summary>Full magazine, no reload or burst in progress.</summary>
+        public void Refill()
+        {
+            ammo = magSize;
+            pendingShots = 0;
+            reloadDoneTime = -1f;
+        }
+
         void Update()
         {
             if (IsReloading && Time.time >= reloadDoneTime) { ammo = magSize; reloadDoneTime = -1f; }

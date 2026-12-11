@@ -1,6 +1,9 @@
 # Python 3.10.x only (mlagents requirement). Setup:
 #   uv venv --python 3.10.12 .venv
-#   uv pip install --python .venv/Scripts/python.exe -r Assets/AI_system_oneEngine/Training~/requirements.txt
+#   uv pip install --python .venv/Scripts/python.exe -r Assets/AI_system_oneEngine/Training~/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
 mlagents==1.1.0
 # mlagents still imports pkg_resources, which setuptools 81+ removed
 setuptools<81
+# torch 2.9+ defaults torch.onnx.export to the dynamo exporter (needs onnxscript, emits graphs ML-Agents 1.1 doesn't expect).
+# CPU build: uv pip install ... --index-url https://download.pytorch.org/whl/cpu
+torch==2.8.*

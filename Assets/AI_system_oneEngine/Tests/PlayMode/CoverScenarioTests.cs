@@ -67,7 +67,9 @@ namespace OneEngine.HybridAI.Tests
             yield return WaitUntil(() => brain.Blackboard.Tactic == TacticType.HoldCover, 4f, () => $"enemy did not choose cover: tactic {brain.Blackboard.Tactic}, awareness {brain.Blackboard.Awareness:F2}, " +
                 $"detected {brain.Blackboard.TargetDetected}, targets {PerceptionSystem.Targets.Count}, pos {enemy.transform.position}, " +
                 $"eyeFwd {brain.EyeForward}, eye {brain.EyePosition}, cover nodes {registry.Nodes.Count}");
-            yield return WaitUntil(() => brain.Blackboard.InCover, 8f, () => $"enemy never reached its cover node (tactic {brain.Blackboard.Tactic}, pos {enemy.transform.position}, goal {brain.Blackboard.MoveGoal})");
+            yield return WaitUntil(() => brain.Blackboard.InCover, 8f, () => $"enemy never reached its cover node (tactic {brain.Blackboard.Tactic}, pos {enemy.transform.position}, goal {brain.Blackboard.MoveGoal}, " +
+                $"onNavMesh {enemy.GetComponent<NavMeshAgent>().isOnNavMesh}, vel {enemy.GetComponent<NavMeshAgent>().velocity}, timeScale {Time.timeScale}, " +
+                $"captureDt {Time.captureDeltaTime}, t {Time.time:F1}, suppression {brain.Blackboard.Suppression:F2}, hp {brain.Health.Health01:F2})");
 
             var node = registry.Nodes[brain.Blackboard.CoverIndex];
             Assert.Greater(node.ProtectionFrom(target.transform.position), 0.3f, "chosen cover does not face the target");

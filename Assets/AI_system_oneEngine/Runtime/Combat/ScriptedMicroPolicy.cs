@@ -48,8 +48,7 @@ namespace OneEngine.HybridAI
                 cmd.Crouch = w.IsReloading; // take a knee to reload
             }
 
-            float err = a.AimErrorDegrees * (0.5f + dist / Mathf.Max(1f, a.Perception.SightRange));
-            cmd.AimOffset = new Vector2(Range(-err, err), Range(-err, err) * 0.5f);
+            cmd.AimOffset = Vector2.zero; // human aim error is added by AIBrain for every policy
             cmd.LeadTime = 0f; // lead comes only from projectile travel time (AimSolver)
             return cmd;
         }

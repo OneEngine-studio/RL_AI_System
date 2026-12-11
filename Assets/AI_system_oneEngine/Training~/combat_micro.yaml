@@ -1,0 +1,74 @@
+# Base combat micro policy: PPO + behavioral cloning from the scripted heuristic, with a 4-lesson curriculum.
+# Run from the project root (see README_training.md):
+#   .venv/Scripts/mlagents-learn Assets/AI_system_oneEngine/Training~/combat_micro.yaml --run-id=micro_base \
+#       --env=Builds/TrainingArena/TrainingArena.exe --num-envs=4 --no-graphics --time-scale=5
+behaviors:
+  CombatMicro:
+    trainer_type: ppo
+    hyperparameters:
+      batch_size: 2048
+      buffer_size: 20480
+      learning_rate: 3.0e-4
+      beta: 5.0e-3
+      epsilon: 0.2
+      lambd: 0.95
+      num_epoch: 3
+      learning_rate_schedule: linear
+    network_settings:
+      normalize: true
+      hidden_units: 256
+      num_layers: 2
+    reward_signals:
+      extrinsic: { gamma: 0.99, strength: 1.0 }
+    behavioral_cloning:
+      demo_path: Assets/AI_system_oneEngine/Training~/Demos
+      strength: 0.5
+      steps: 500000
+    time_horizon: 128
+    max_steps: 5.0e6
+    summary_freq: 20000
+    checkpoint_interval: 250000
+    keep_checkpoints: 5
+
+# Lessons advance on smoothed cumulative reward (a win is +1, full damage dealt about +1).
+# min_lesson_length counts episodes across all arenas: 64 arenas finish 100 episodes in seconds, so keep it high.
+environment_parameters:
+  target_speed:
+    curriculum:
+      - name: Aim
+        completion_criteria: { measure: reward, behavior: CombatMicro, signal_smoothing: true, min_lesson_length: 1500, threshold: 1.2 }
+        value: 0.0
+      - name: Lead
+        completion_criteria: { measure: reward, behavior: CombatMicro, signal_smoothing: true, min_lesson_length: 1500, threshold: 1.0 }
+        value: { sampler_type: uniform, sampler_parameters: { min_value: 1.5, max_value: 3.5 } }
+      - name: Survive
+        completion_criteria: { measure: reward, behavior: CombatMicro, signal_smoothing: true, min_lesson_length: 1500, threshold: 0.0 }
+        value: 3.5
+      - name: Full
+        value: { sampler_type: uniform, sampler_parameters: { min_value: 0.0, max_value: 6.0 } }
+  opp_accuracy:
+    curriculum:
+      - name: Aim
+        completion_criteria: { measure: reward, behavior: CombatMicro, signal_smoothing: true, min_lesson_length: 1500, threshold: 1.2 }
+        value: 0.0
+      - name: Lead
+        completion_criteria: { measure: reward, behavior: CombatMicro, signal_smoothing: true, min_lesson_length: 1500, threshold: 1.0 }
+        value: 0.0
+      - name: Survive
+        completion_criteria: { measure: reward, behavior: CombatMicro, signal_smoothing: true, min_lesson_length: 1500, threshold: 0.0 }
+        value: 0.2
+      - name: Full
+        value: 0.35 # 0.5 was unwinnable for the micro layer alone (no cover-seeking macro tactic in the arena)
+  cover_density:
+    curriculum:
+      - name: Aim
+        completion_criteria: { measure: reward, behavior: CombatMicro, signal_smoothing: true, min_lesson_length: 1500, threshold: 1.2 }
+        value: 0.0
+      - name: Lead
+        completion_criteria: { measure: reward, behavior: CombatMicro, signal_smoothing: true, min_lesson_length: 1500, threshold: 1.0 }
+        value: 0.0
+      - name: Survive
+        completion_criteria: { measure: reward, behavior: CombatMicro, signal_smoothing: true, min_lesson_length: 1500, threshold: 0.0 }
+        value: 0.4
+      - name: Full
+        value: { sampler_type: uniform, sampler_parameters: { min_value: 0.2, max_value: 0.7 } }

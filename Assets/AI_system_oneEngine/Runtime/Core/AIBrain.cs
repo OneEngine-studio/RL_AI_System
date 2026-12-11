@@ -34,6 +34,8 @@ namespace OneEngine.HybridAI
         Transform muzzle;
         bool dead;
         IMicroPolicy microPolicy;
+        ScriptedMicroPolicy scripted;
+        Vector2 aimNoise;
 
         internal float NextPerceptionTime;
         float nextUtilityTime, nextDecisionTime;
@@ -81,8 +83,11 @@ namespace OneEngine.HybridAI
         public IMicroPolicy MicroPolicy
         {
             get => microPolicy;
-            set => microPolicy = value != null ? value : new ScriptedMicroPolicy(UnityEngine.Random.Range(int.MinValue, int.MaxValue));
+            set => microPolicy = value != null ? value : Scripted;
         }
+
+        /// <summary>This brain's scripted fallback, used when no other policy is set or AIManager.ForceScripted is on.</summary>
+        public ScriptedMicroPolicy Scripted => scripted ??= new ScriptedMicroPolicy(UnityEngine.Random.Range(int.MinValue, int.MaxValue));
 
         public Vector3 Position => transform.position;
         public Vector3 EyePosition => eye != null ? eye.position : transform.position + Vector3.up * Archetype.Perception.EyeHeight;
@@ -154,9 +159,16 @@ namespace OneEngine.HybridAI
             if (now >= nextDecisionTime)
             {
                 nextDecisionTime = now + Archetype.DecisionInterval;
-                LastCommand = IsCombat(Blackboard.Tactic)
-                    ? microPolicy.Decide(new MicroContext(Blackboard, Position, transform.forward, Health?.Health01 ?? 1f, Weapon, Archetype, now))
-                    : default;
+                if (IsCombat(Blackboard.Tactic))
+                {
+                    var policy = AIManager.ForceScripted ? Scripted : microPolicy;
+                    LastCommand = policy.Decide(new MicroContext(Blackboard, Position, transform.forward, Health?.Health01 ?? 1f, Weapon, Archetype, now));
+                    // Human aim error, re-rolled per decision and grown with distance. Applied outside the policy so a trained one can't learn it away.
+                    float dist = Vector3.Distance(Position, Blackboard.LastKnownPosition);
+                    float err = Archetype.AimErrorDegrees * (0.5f + dist / Mathf.Max(1f, Archetype.Perception.SightRange));
+                    aimNoise = new Vector2(UnityEngine.Random.Range(-err, err), UnityEngine.Random.Range(-err, err) * 0.5f);
+                }
+                else LastCommand = default;
             }
 
             ApplyMicro();
@@ -207,12 +219,12 @@ namespace OneEngine.HybridAI
             Vector3 targetPos = bb.TargetVisible ? bb.Target.AimPoint : bb.LastKnownPosition;
             Vector3 targetVel = bb.TargetVisible ? bb.Target.Velocity : Vector3.zero;
             Vector3 aim = AimSolver.PredictAimPoint(origin, targetPos, targetVel, Weapon?.ProjectileSpeed ?? 0f, cmd.LeadTime);
-            aim = AimSolver.ApplyOffset(origin, aim, cmd.AimOffset);
+            aim = AimSolver.ApplyOffset(origin, aim, cmd.AimOffset + aimNoise);
             LastAimPoint = aim;
             Controller.AimAt(aim, a.TurnRate);
 
             if (Weapon == null) return;
-            if (cmd.Reload)
+            if (cmd.Reload || (Weapon.Ammo <= 0 && !Weapon.IsReloading)) // an empty magazine always reloads
             {
                 bool wasReloading = Weapon.IsReloading;
                 Weapon.Reload();
@@ -259,6 +271,37 @@ namespace OneEngine.HybridAI
             if (TryGetComponent(out Collider col)) col.enabled = false;
             transform.Rotate(-90f, 0f, 0f, Space.Self); // placeholder fall-over; hook Health.onDeath for ragdolls
             enabled = false;
+        }
+
+        /// <summary>
+        /// Brings the agent back as if freshly spawned at <paramref name="position"/>: alive, full health and ammo, no knowledge.
+        /// Used by training arenas and pooling.
+        /// </summary>
+        public void ResetForEpisode(Vector3 position, Quaternion rotation)
+        {
+            dead = false;
+            if (Health is Health h) h.ResetHealth();
+            if (Weapon is HitscanWeapon w) w.Refill();
+            if (TryGetComponent(out Collider col)) col.enabled = true;
+            if (Controller is Behaviour body) body.enabled = true;
+            if (TryGetComponent(out NavMeshAgent agent))
+            {
+                agent.enabled = true;
+                agent.Warp(position);
+            }
+            transform.SetPositionAndRotation(position, rotation);
+            activeTree?.Reset();
+            activeTree = null;
+            tacticIndex = -1;
+            nextUtilityTime = nextDecisionTime = 0f;
+            LastCommand = default;
+            aimNoise = Vector2.zero;
+            if (CoverRegistry.Active != null) CoverRegistry.Active.Release(this);
+            Blackboard.Clear();
+            Controller.Stop();
+            Controller.SetCrouch(false);
+            home = position;
+            enabled = true;
         }
 
         public float ReadInput(ConsiderationInput input)

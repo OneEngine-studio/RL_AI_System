@@ -1,0 +1,16 @@
+{
+    "name": "OneEngine.HybridAI.ML",
+    "rootNamespace": "OneEngine.HybridAI.ML",
+    "references": ["OneEngine.HybridAI", "Unity.ML-Agents", "Unity.InferenceEngine", "Unity.AI.Navigation"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": ["HYBRIDAI_MLAGENTS"],
+    "versionDefines": [
+        { "name": "com.unity.ml-agents", "expression": "4.0.0", "define": "HYBRIDAI_MLAGENTS" }
+    ],
+    "noEngineReferences": false
+}

@@ -11,6 +11,9 @@ namespace OneEngine.HybridAI
     {
         public const float PerceptionInterval = 0.1f;
 
+        /// <summary>Every brain uses its scripted micro policy instead of an RL one (low-end setting / debugging).</summary>
+        public static bool ForceScripted;
+
         static readonly List<AIBrain> brains = new List<AIBrain>();
         static readonly List<AIBrain> due = new List<AIBrain>();
         static AIManagerRunner runner;

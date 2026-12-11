@@ -47,5 +47,20 @@ namespace OneEngine.HybridAI
         public Vector3 LastHitDirection;
 
         public float TimeSinceSeen(float now) => now - LastSeenTime;
+
+        /// <summary>Back to a freshly spawned agent's state.</summary>
+        public void Clear()
+        {
+            Target = null;
+            TargetVisible = TargetDetected = HasInvestigatePoint = false;
+            Awareness = 0f;
+            LastKnownPosition = LastKnownVelocity = InvestigatePoint = MoveGoal = LastHitDirection = Vector3.zero;
+            LastSeenTime = LastFlankTime = LastDamagedTime = float.NegativeInfinity;
+            Tactic = TacticType.Patrol;
+            LeashRadius = 0f;
+            FireAllowed = SuppressFire = HoldPosition = WantsCrouch = InCover = false;
+            CoverIndex = -1;
+            Suppression = 0f;
+        }
     }
 }
