@@ -280,7 +280,8 @@ namespace OneEngine.HybridAI
             if (Controller is Behaviour body) body.enabled = false;
             if (TryGetComponent(out NavMeshAgent agent)) agent.enabled = false;
             if (TryGetComponent(out Collider col)) col.enabled = false;
-            transform.Rotate(-90f, 0f, 0f, Space.Self); // placeholder fall-over; hook Health.onDeath for ragdolls
+            if (!TryGetComponent(out EnemyAnimator anim) || !anim.HasDeathAnimation)
+                transform.Rotate(-90f, 0f, 0f, Space.Self); // placeholder fall-over; hook Health.onDeath for ragdolls
             enabled = false;
         }
 

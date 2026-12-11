@@ -69,13 +69,16 @@ Enemy Animator writes only the parameters your controller has:
 | `MotionSpeed` | float | always 1 (Starter Assets controllers) |
 | `Grounded` | bool | always true |
 | `Crouch` | bool | the AI is crouched behind low cover |
+| `Reload` | bool | the weapon is reloading |
 | `Fire` | trigger | each shot |
 | `Hit` | trigger | took damage and survived |
 | `Dead` | bool | died; without it the Animator is frozen and the body tips over |
 
 ### Animations a full enemy needs
-The demo bot has only idle, walk and run. While it strafes it plays the forward walk, it crouches by squashing, and it
-has no aim, fire or death animation. A shipped enemy should have humanoid clips for:
+The demo bot (`Demo/Art/Animations/EnemyPistol.controller`) has idle, walk, jog and sprint, crouch idle and walk,
+pistol aim, shoot and reload on an upper-body layer, a hit reaction, and a death. All of these are CC0 clips from
+Quaternius' Universal Animation Library. It has no strafe or backward clips, so while it strafes it plays the forward
+walk, and it carries a pistol rather than a rifle. A full enemy should have humanoid clips for:
 - **Locomotion, rifle held:** idle, walk and run in 8 directions (forward, back, left, right and the diagonals), for
   the `MoveX`/`MoveZ` strafe blend tree. The micro layer strafes and backs off while it keeps aiming.
 - **Crouch:** crouch idle plus crouch walk in 8 directions, for low cover.
@@ -196,7 +199,7 @@ the default.
   already uses.
 - Player adaptation tracks three statistics. There is no headshot rate and no persistence between sessions. The
   tracker is `[Serializable]`, so `JsonUtility` can save it.
-- The demo bot is the Starter Assets robot (see Third-Party Notices) with three clips. See "Animations a full enemy
-  needs".
+- The demo bot has no strafe or backward animations and aims only straight ahead (no up/down aim blend). See
+  "Animations a full enemy needs".
 - One included ML model. Per-archetype fine-tuning is described in the training guide but no models for it are
   included.

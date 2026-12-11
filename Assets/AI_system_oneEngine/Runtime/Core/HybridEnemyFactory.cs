@@ -32,14 +32,15 @@ namespace OneEngine.HybridAI
             var pivot = new GameObject("AimPivot").transform;
             pivot.SetParent(root.transform, false);
             pivot.localPosition = new Vector3(0f, 1.5f, 0f);
-            Primitive(PrimitiveType.Cube, "Weapon", pivot, new Vector3(0.2f, -0.15f, 0.45f), new Vector3(0.08f, 0.12f, 0.5f), material);
+            if (model == null) // a model carries its own weapon visual
+                Primitive(PrimitiveType.Cube, "Weapon", pivot, new Vector3(0.2f, -0.15f, 0.45f), new Vector3(0.08f, 0.12f, 0.5f), material);
             var muzzle = new GameObject("Muzzle");
             muzzle.transform.SetParent(pivot, false);
             muzzle.transform.localPosition = new Vector3(0.2f, -0.15f, 0.72f);
             muzzle.AddComponent<HitscanWeapon>();
 
             root.AddComponent<Health>();
-            root.AddComponent<NavMeshAIController>().Configure(pivot, body);
+            root.AddComponent<NavMeshAIController>().Configure(pivot, model != null ? null : body); // a model crouches by animation
             root.AddComponent<AIBrain>().Configure(archetype, pivot);
             if (model != null) root.AddComponent<EnemyAnimator>();
 

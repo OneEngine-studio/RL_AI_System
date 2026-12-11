@@ -40,3 +40,7 @@ crashlytics-build.properties
 # ML-Agents profiling dumps
 /Assets/ML-Agents/
 /Assets/ML-Agents.meta
+
+# staging area for downloaded packs; only extracted clips ship (Demo/Art/Animations)
+/Assets/_Downloads/
+/Assets/_Downloads.meta

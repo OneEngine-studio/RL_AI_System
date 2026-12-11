@@ -5,7 +5,7 @@ namespace OneEngine.HybridAI
     /// <summary>
     /// Drives a character Animator from the AI body. Only parameters the controller actually has are written:
     /// float Speed (m/s), MoveX/MoveZ (local m/s, for strafe blend trees), MotionSpeed (=1), bool Grounded (=true),
-    /// bool Crouch, trigger Fire, trigger Hit, bool Dead. A controller without Dead is frozen on death instead.
+    /// bool Crouch, bool Reload, trigger Fire, trigger Hit, bool Dead. A controller without Dead is frozen on death instead.
     /// </summary>
     [AddComponentMenu("OneEngine/Hybrid AI/Enemy Animator")]
     public class EnemyAnimator : MonoBehaviour
@@ -16,15 +16,18 @@ namespace OneEngine.HybridAI
         static readonly int SpeedId = Animator.StringToHash("Speed"), MoveXId = Animator.StringToHash("MoveX"),
             MoveZId = Animator.StringToHash("MoveZ"), MotionSpeedId = Animator.StringToHash("MotionSpeed"),
             GroundedId = Animator.StringToHash("Grounded"), CrouchId = Animator.StringToHash("Crouch"),
-            FireId = Animator.StringToHash("Fire"), HitId = Animator.StringToHash("Hit"), DeadId = Animator.StringToHash("Dead");
+            FireId = Animator.StringToHash("Fire"), ReloadId = Animator.StringToHash("Reload"), HitId = Animator.StringToHash("Hit"), DeadId = Animator.StringToHash("Dead");
 
         IAIController body;
         NavMeshAIController navBody;
         IWeaponHandler weapon;
         IDamageable health;
-        bool hasSpeed, hasMove, hasCrouch, hasFire, hasHit, hasDead;
+        bool hasSpeed, hasMove, hasCrouch, hasReload, hasFire, hasHit, hasDead;
 
         public void Configure(Animator a) => animator = a;
+
+        /// <summary>True when the controller plays its own death (has a Dead parameter).</summary>
+        public bool HasDeathAnimation => hasDead && animator != null && animator.enabled;
 
         void Awake()
         {
@@ -42,6 +45,7 @@ namespace OneEngine.HybridAI
                 if (p.nameHash == SpeedId) hasSpeed = true;
                 else if (p.nameHash == MoveXId) hasMove = true;
                 else if (p.nameHash == CrouchId) hasCrouch = true;
+                else if (p.nameHash == ReloadId) hasReload = true;
                 else if (p.nameHash == FireId) hasFire = true;
                 else if (p.nameHash == HitId) hasHit = true;
                 else if (p.nameHash == DeadId) hasDead = true;
@@ -88,6 +92,7 @@ namespace OneEngine.HybridAI
                 animator.SetFloat(MoveZId, local.z, damping, dt);
             }
             if (hasCrouch && navBody != null) animator.SetBool(CrouchId, navBody.IsCrouched);
+            if (hasReload && weapon != null) animator.SetBool(ReloadId, weapon.IsReloading);
         }
     }
 }

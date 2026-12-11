@@ -1,10 +1,14 @@
 # Third-Party Notices
 
-This package contains no third-party code. Its demo uses one Unity asset:
+This package contains no third-party code. Its demo uses two third-party assets:
 
-- `Demo/Art/StarterBot` (Armature.fbx, the idle, walk and run clips) comes from Unity Technologies' Starter Assets,
-  Standard Unity Asset Store EULA. Unity lets Asset Store packages include Starter Assets for demonstration only. The
-  files are included here unmodified and only drive the demo enemies.
+- `Demo/Art/StarterBot/Armature.fbx` (the robot model) comes from Unity Technologies' Starter Assets, Standard Unity
+  Asset Store EULA. Unity lets Asset Store packages include Starter Assets for demonstration only. The model is
+  included unmodified and is only the demo enemies' body.
+- `Demo/Art/Animations/*.anim` (locomotion, crouch, pistol, hit and death clips) come from the Universal Animation
+  Library by Quaternius (https://quaternius.com), CC0 1.0 Universal (public domain,
+  https://creativecommons.org/publicdomain/zero/1.0/). The clips were extracted from the FBX with their root motion
+  baked into the pose.
 
 It integrates with these Unity packages, which you install through the Package Manager and which are covered by their
 own licences:
