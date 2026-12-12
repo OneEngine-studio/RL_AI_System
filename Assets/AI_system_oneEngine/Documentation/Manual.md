@@ -199,7 +199,7 @@ Install ML-Agents, then add **Combat Micro Agent (ML-Agents)** to an enemy and a
 trainer connected, it runs the scripted policy through ML-Agents' heuristic path. `AIManager.ForceScripted = true`
 switches every enemy to scripted, for low-end settings or debugging.
 
-Observations, actions, rewards and the full training workflow are documented in `Training~/README_training.md`.
+Observations, actions, rewards and the full training workflow are documented in `Training/README_training.md`.
 
 **Status of the included model.** `Demo/Models/CombatMicro_v2_1M.onnx` matches the scripted policy at the evaluation
 difficulty: a 33.5% vs 33.0% win rate, with slightly better accuracy. It does not beat it. Treat the ML layer as a

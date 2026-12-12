@@ -1,6 +1,6 @@
 # Base combat micro policy: PPO + behavioral cloning from the scripted heuristic, with a 4-lesson curriculum.
 # Run from the project root (see README_training.md):
-#   .venv/Scripts/mlagents-learn Assets/AI_system_oneEngine/Training~/combat_micro.yaml --run-id=micro_base \
+#   .venv/Scripts/mlagents-learn Assets/AI_system_oneEngine/Training/combat_micro.yaml --run-id=micro_base \
 #       --env=Builds/TrainingArena/TrainingArena.exe --num-envs=4 --no-graphics --time-scale=5
 behaviors:
   CombatMicro:
@@ -21,7 +21,7 @@ behaviors:
     reward_signals:
       extrinsic: { gamma: 0.99, strength: 1.0 }
     behavioral_cloning:
-      demo_path: Assets/AI_system_oneEngine/Training~/Demos
+      demo_path: Assets/AI_system_oneEngine/Training/Demos~
       strength: 0.5
       steps: 2000000 # stopping BC at 500k made the Engage-only policy drift below the scripted baseline
     time_horizon: 128

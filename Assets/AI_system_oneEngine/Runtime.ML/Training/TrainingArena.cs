@@ -46,7 +46,7 @@ namespace OneEngine.HybridAI.ML.Training
         [Header("Demonstrations (scripted heuristic)")]
         [SerializeField] bool recordDemonstrations;
         [SerializeField] int demonstrationSteps = 5000;
-        [SerializeField] string demonstrationDirectory = "Assets/AI_system_oneEngine/Training~/Demos";
+        [SerializeField] string demonstrationDirectory = "Assets/AI_system_oneEngine/Training/Demos~";
 
         static EnemyArchetype trainingArchetype;
         readonly List<Transform> cover = new List<Transform>();

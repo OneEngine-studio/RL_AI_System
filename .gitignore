@@ -36,7 +36,7 @@ crashlytics-build.properties
 /.venv/
 
 # ML-Agents demonstration recordings (regenerate from the TrainingArena scene)
-/Assets/AI_system_oneEngine/Training~/Demos/
+/Assets/AI_system_oneEngine/Training/Demos~/
 # ML-Agents profiling dumps
 /Assets/ML-Agents/
 /Assets/ML-Agents.meta

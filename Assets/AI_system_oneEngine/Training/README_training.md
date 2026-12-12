@@ -1,18 +1,18 @@
 # Training the combat micro policy
 
-The `Training~` folder is ignored by Unity's importer. Everything here is for the Python trainer.
+Training files for the Python trainer. Recorded demonstrations go to `Training/Demos~`: the `~` keeps them out of Unity's importer and out of the package.
 
 ## Setup (once)
 Python 3.10.12, from the project root:
 ```
 uv venv .venv --python 3.10.12
-.venv/Scripts/pip install -r Assets/AI_system_oneEngine/Training~/requirements.txt
+.venv/Scripts/pip install -r Assets/AI_system_oneEngine/Training/requirements.txt
 ```
 
 ## 1. Record demonstrations (optional, speeds up early training)
 1. Open `Demo/Training/TrainingArena.unity` and tick **Record Demonstrations** on the arenas.
 2. Press Play. With no model and no trainer connected, the agents run the scripted policy, and every arena writes a
-   `ScriptedCombat*.demo` file to `Training~/Demos` (3000 decisions each).
+   `ScriptedCombat*.demo` file to `Training/Demos~` (3000 decisions each).
 3. Untick the box again. To train without demos, delete the `behavioral_cloning` block in `combat_micro.yaml`.
 
 ## 2. Build the training environment
@@ -20,7 +20,7 @@ File > Build Profiles: Windows, only `Demo/Training/TrainingArena.unity`, output
 
 ## 3. Train
 ```
-.venv/Scripts/mlagents-learn Assets/AI_system_oneEngine/Training~/combat_micro.yaml --run-id=micro_base ^
+.venv/Scripts/mlagents-learn Assets/AI_system_oneEngine/Training/combat_micro.yaml --run-id=micro_base ^
     --env=Builds/TrainingArena/TrainingArena.exe --num-envs=4 --no-graphics --time-scale=5
 .venv/Scripts/tensorboard --logdir results
 ```

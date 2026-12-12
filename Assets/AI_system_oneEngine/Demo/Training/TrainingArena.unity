@@ -272,7 +272,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &184811005
 GameObject:
   m_ObjectHideFlags: 0
@@ -459,7 +459,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &656731954
 GameObject:
   m_ObjectHideFlags: 0
@@ -516,7 +516,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &771150737
 GameObject:
   m_ObjectHideFlags: 0
@@ -573,7 +573,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &880676706
 GameObject:
   m_ObjectHideFlags: 0
@@ -630,7 +630,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &1170738939
 GameObject:
   m_ObjectHideFlags: 0
@@ -687,7 +687,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &1177035926
 GameObject:
   m_ObjectHideFlags: 0
@@ -744,7 +744,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &1270755436
 GameObject:
   m_ObjectHideFlags: 0
@@ -801,7 +801,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &1429436097
 GameObject:
   m_ObjectHideFlags: 0
@@ -858,7 +858,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &1518887719
 GameObject:
   m_ObjectHideFlags: 0
@@ -915,7 +915,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &1534364016
 GameObject:
   m_ObjectHideFlags: 0
@@ -972,7 +972,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &1537847368
 GameObject:
   m_ObjectHideFlags: 0
@@ -1029,7 +1029,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &1560539252
 GameObject:
   m_ObjectHideFlags: 0
@@ -1086,7 +1086,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &1616655397
 GameObject:
   m_ObjectHideFlags: 0
@@ -1143,7 +1143,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &1874073099
 GameObject:
   m_ObjectHideFlags: 0
@@ -1200,7 +1200,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1 &2145142795
 GameObject:
   m_ObjectHideFlags: 0
@@ -1257,7 +1257,7 @@ MonoBehaviour:
   coverDensity: 0.45
   recordDemonstrations: 0
   demonstrationSteps: 3000
-  demonstrationDirectory: Assets/AI_system_oneEngine/Training~/Demos
+  demonstrationDirectory: Assets/AI_system_oneEngine/Training/Demos~
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
