@@ -8,7 +8,7 @@ ML-Agents policy (`.onnx`) when you install ML-Agents.
 Everything is under `Assets/AI_system_oneEngine`. The code lives in the `OneEngine.HybridAI` namespace.
 
 ## Requirements
-- Unity 6 (developed on 6000.7; minimum 6000.0 LTS).
+- Unity 6000.7 or newer. Not tested on older Unity 6 versions.
 - **Required:** AI Navigation (`com.unity.ai.navigation`).
 - **Optional:** ML-Agents 4.x (`com.unity.ml-agents`) for the trained micro layer. Without it, that assembly is skipped
   and every enemy uses the scripted policy.
