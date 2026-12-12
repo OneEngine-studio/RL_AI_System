@@ -31,7 +31,11 @@ namespace OneEngine.HybridAI
         public static IReadOnlyList<AIBrain> Brains => brains;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { brains.Clear(); due.Clear(); runner = null; }
+        static void ResetStatics()
+        {
+            brains.Clear(); due.Clear(); runner = null;
+            ForceScripted = false; LastTickMilliseconds = 0f; LastTickAllocatedBytes = 0;
+        }
 
         public static void Register(AIBrain brain)
         {
