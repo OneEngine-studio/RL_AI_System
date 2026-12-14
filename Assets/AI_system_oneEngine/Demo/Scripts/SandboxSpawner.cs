@@ -39,15 +39,21 @@ namespace OneEngine.HybridAI.Demo
         /// <summary>Spawns archetypes[index] where the main camera points. Returns the enemy, or null if nothing valid was hit.</summary>
         public GameObject Spawn(int index)
         {
-            spawned.RemoveAll(go => go == null);
             var cam = Camera.main;
-            if (cam == null || (maxEnemies > 0 && spawned.Count >= maxEnemies) || archetypes[index] == null) return null;
+            if (cam == null) return null;
             Vector3 o = cam.transform.position, d = cam.transform.forward;
             bool got = Physics.Raycast(o, d, out var hit, maxSpawnDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             if (got && hit.collider.GetComponentInParent<ITargetable>() != null) // third-person camera: look past the player
                 got = Physics.Raycast(hit.point + d * 0.01f, d, out hit, maxSpawnDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            Vector3 point = got ? hit.point : o + d * maxSpawnDistance * 0.5f; // aiming at the sky: halfway out
-            Vector2 jitter = Random.insideUnitCircle * 1.5f; // several spawns at one spot do not stack
+            return SpawnAt(index, got ? hit.point : o + d * maxSpawnDistance * 0.5f, 1.5f); // aiming at the sky: halfway out
+        }
+
+        /// <summary>Spawns archetypes[index] on the NavMesh within <paramref name="radius"/> of a point. Null if full or off the NavMesh.</summary>
+        public GameObject SpawnAt(int index, Vector3 point, float radius)
+        {
+            spawned.RemoveAll(go => go == null);
+            if ((maxEnemies > 0 && spawned.Count >= maxEnemies) || index < 0 || index >= archetypes.Length || archetypes[index] == null) return null;
+            Vector2 jitter = Random.insideUnitCircle * radius; // several spawns at one spot do not stack
             point += new Vector3(jitter.x, 0f, jitter.y);
             if (!UnityEngine.AI.NavMesh.SamplePosition(point, out var nav, 5f, UnityEngine.AI.NavMesh.AllAreas)) return null;
 
@@ -67,7 +73,11 @@ namespace OneEngine.HybridAI.Demo
             return enemy;
         }
 
-        void Clear()
+        public int ArchetypeCount => Mathf.Min(4, archetypes.Length);
+        public int SpawnedCount { get { spawned.RemoveAll(go => go == null); return spawned.Count; } }
+
+        /// <summary>Removes every enemy this spawner made.</summary>
+        public void Clear()
         {
             foreach (var go in spawned) if (go != null) Destroy(go);
             spawned.Clear();
@@ -103,7 +113,7 @@ namespace OneEngine.HybridAI.Demo
                 y += bh + gap;
             }
             if (GUI.Button(new Rect(x, y, bw, bh), "+ 5 random", button))
-                for (int n = 0; n < 5; n++) Spawn(Random.Range(0, Mathf.Min(4, archetypes.Length)));
+                for (int n = 0; n < 5; n++) Spawn(Random.Range(0, ArchetypeCount));
             y += bh + gap;
             if (GUI.Button(new Rect(x, y, bw, bh), "Remove spawned   [K]", button)) Clear();
             y += bh + gap;
