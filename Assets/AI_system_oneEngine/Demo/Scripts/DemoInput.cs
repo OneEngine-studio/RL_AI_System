@@ -23,6 +23,7 @@ namespace OneEngine.HybridAI.Demo
             KeyCode.R => K.rKey.wasPressedThisFrame,
             KeyCode.F => K.fKey.wasPressedThisFrame,
             KeyCode.K => K.kKey.wasPressedThisFrame,
+            KeyCode.V => K.vKey.wasPressedThisFrame,
             KeyCode.Escape => K.escapeKey.wasPressedThisFrame,
             KeyCode.Alpha1 => K.digit1Key.wasPressedThisFrame,
             KeyCode.Alpha2 => K.digit2Key.wasPressedThisFrame,

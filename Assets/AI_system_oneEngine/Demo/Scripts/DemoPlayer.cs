@@ -4,7 +4,7 @@ using UnityEngine;
 namespace OneEngine.HybridAI.Demo
 {
     /// <summary>
-    /// Minimal first-person player for the demo scenes: WASD, mouse look, Shift sprint, Ctrl/C crouch, Space jump,
+    /// Minimal first/third-person player for the demo scenes (V toggles the view): WASD, mouse look, Shift sprint, Ctrl/C crouch, Space jump,
     /// left mouse fire, R reload. Seen, heard (footsteps) and damaged by Hybrid AI; respawns at its start point.
     /// Replace it with your own controller plus an ITargetable adapter (see Integrations).
     /// </summary>
@@ -50,6 +50,7 @@ namespace OneEngine.HybridAI.Demo
             if (weapon == null) weapon = GetComponentInChildren<HitscanWeapon>();
             spawnPosition = transform.position;
             spawnRotation = transform.rotation;
+            AwakeThirdPerson();
         }
 
         void OnEnable()
@@ -58,7 +59,8 @@ namespace OneEngine.HybridAI.Demo
             SoundStimulusBus.Register(this);
             health.Died += OnDied;
             health.Damaged += OnHudDamaged;
-            if (weapon != null) weapon.Fired += ReportShot;
+            health.Damaged += BodyDamaged;
+            if (weapon != null) { weapon.Fired += ReportShot; weapon.Fired += BodyFired; }
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
@@ -69,7 +71,8 @@ namespace OneEngine.HybridAI.Demo
             SoundStimulusBus.Unregister(this);
             health.Died -= OnDied;
             health.Damaged -= OnHudDamaged;
-            if (weapon != null) weapon.Fired -= ReportShot;
+            health.Damaged -= BodyDamaged;
+            if (weapon != null) { weapon.Fired -= ReportShot; weapon.Fired -= BodyFired; }
         }
 
         void ReportShot(ShotInfo shot) => DangerMap.ReportShot(shot.Origin, shot.End, gameObject);
@@ -130,7 +133,6 @@ namespace OneEngine.HybridAI.Demo
             float h = crouch ? crouchHeight : standHeight;
             cc.height = h;
             cc.center = new Vector3(0f, h * 0.5f, 0f);
-            if (cameraPivot != null) cameraPivot.localPosition = new Vector3(0f, h - 0.15f, 0f);
         }
 
         void OnDied() => Invoke(nameof(Respawn), respawnDelay);
@@ -142,6 +144,7 @@ namespace OneEngine.HybridAI.Demo
             cc.enabled = true;
             health.ResetHealth();
             if (weapon != null) weapon.Refill();
+            BodyRespawned();
         }
     }
 }
