@@ -36,6 +36,17 @@ namespace OneEngine.HybridAI
         /// <summary>True when the controller plays its own death (has a Dead parameter).</summary>
         public bool HasDeathAnimation => parameters.Contains(DeadId) && animator != null && animator.enabled;
 
+        /// <summary>Back to the default pose and state (leaves a death or any other clip), e.g. when the agent respawns.</summary>
+        public void ResetPose()
+        {
+            if (animator == null) return;
+            animator.enabled = true;
+            animator.Rebind();
+            if (parameters.Contains(MotionSpeedId)) animator.SetFloat(MotionSpeedId, 1f);
+            if (parameters.Contains(GroundedId)) animator.SetBool(GroundedId, true);
+            animator.Update(0f);
+        }
+
         /// <summary>Sets a trigger if the controller has it. Returns false otherwise.</summary>
         public bool Trigger(int id)
         {

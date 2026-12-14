@@ -190,8 +190,8 @@ namespace OneEngine.HybridAI.ML
             small.fontSize = Mathf.RoundToInt(13 * s);
             title.fontSize = Mathf.RoundToInt(15 * s);
             float y = 16f * s;
-            if (showNetwork && worker != null) { var r = new Rect(16f * s, y, 500f * s, 600f * s); DrawNetwork(r, s); y = r.yMax + 8f * s; }
-            if (showLog) DrawLog(new Rect(16f * s, y, 500f * s, (LogLines + 1) * 19f * s + 12f * s), s);
+            if (showNetwork && worker != null) { var r = new Rect(16f * s, y, 530f * s, 600f * s); DrawNetwork(r, s); y = r.yMax + 8f * s; }
+            if (showLog) DrawLog(new Rect(16f * s, y, 530f * s, (LogLines + 1) * 19f * s + 12f * s), s);
         }
 
         void DrawLog(Rect r, float s)
@@ -212,7 +212,7 @@ namespace OneEngine.HybridAI.ML
             if (!hasActivations) return;
 
             float top = r.y + 58f * s, bottom = r.yMax - 14f * s;
-            float xIn = r.x + 70f * s, xH1 = r.x + 195f * s, xH2 = r.x + 310f * s, xOut = r.x + 420f * s;
+            float xIn = r.x + 70f * s, xH1 = r.x + 195f * s, xH2 = r.x + 310f * s, xOut = r.x + 385f * s;
             int nIn = CombatMicroAgent.ObservationSize, off = obsSize - nIn, nOut = OutputNames.Length, stride = hiddenSize / Shown;
 
             // Node values for display (0..1 brightness)
@@ -251,7 +251,7 @@ namespace OneEngine.HybridAI.ML
             foreach (var g in InputGroups)
                 GUI.Label(new Rect(r.x + 10f * s, Y(g.first, nIn, top, bottom) - 8f * s, 55f * s, 18f * s), g.name, small);
             for (int k = 0; k < nOut; k++)
-                GUI.Label(new Rect(xOut + 11f * s, Y(k, nOut, top, bottom) - 9f * s, 80f * s, 18f * s), $"{OutputNames[k]} {OutValue(k)}", small);
+                GUI.Label(new Rect(xOut + 11f * s, Y(k, nOut, top, bottom) - 9f * s, 125f * s, 18f * s), $"{OutputNames[k]} {OutValue(k)}", small);
             GUI.Label(new Rect(xH1 - 30f * s, bottom - 2f * s, 80f * s, 18f * s), "hidden 1", small);
             GUI.Label(new Rect(xH2 - 30f * s, bottom - 2f * s, 80f * s, 18f * s), "hidden 2", small);
         }

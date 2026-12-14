@@ -38,15 +38,15 @@ namespace OneEngine.HybridAI.Demo
             foreach (var p in body.parameters) bodyParams.Add(p.nameHash);
             if (bodyParams.Contains(MotionSpeedId)) body.SetFloat(MotionSpeedId, 1f);
             if (bodyParams.Contains(GroundedId)) body.SetBool(GroundedId, true);
-            ApplyView();
+            ApplyView(thirdPerson);
         }
 
-        void ApplyView()
+        void ApplyView(bool showBody)
         {
-            shownThirdPerson = thirdPerson;
+            shownThirdPerson = showBody;
             if (bodyRenderers != null)
-                foreach (var r in bodyRenderers) r.shadowCastingMode = thirdPerson ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
-            if (!thirdPerson && weapon != null) weapon.transform.localPosition = gunLocalPosition;
+                foreach (var r in bodyRenderers) r.shadowCastingMode = showBody ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
+            if (!showBody && weapon != null) weapon.transform.localPosition = gunLocalPosition;
         }
 
         void BodyFired(ShotInfo _) => SetBodyTrigger(FireId);
@@ -55,16 +55,25 @@ namespace OneEngine.HybridAI.Demo
             if (health.IsDead) { if (bodyParams.Contains(DeadId)) body.SetBool(DeadId, true); }
             else SetBodyTrigger(HitId);
         }
-        void BodyRespawned() { if (body != null && bodyParams.Contains(DeadId)) body.SetBool(DeadId, false); }
+        void BodyRespawned()
+        {
+            if (body == null) return;
+            body.Rebind(); // leave the death clip: the controller has no way back from it
+            if (bodyParams.Contains(MotionSpeedId)) body.SetFloat(MotionSpeedId, 1f);
+            if (bodyParams.Contains(GroundedId)) body.SetBool(GroundedId, true);
+            body.Update(0f);
+        }
 
         void SetBodyTrigger(int id) { if (body != null && bodyParams.Contains(id)) body.SetTrigger(id); }
 
         void LateUpdate()
         {
             if (DemoInput.Pressed(KeyCode.V)) thirdPerson = !thirdPerson;
-            if (thirdPerson != shownThirdPerson) ApplyView();
+            bool showBody = thirdPerson || health.IsDead; // first person also cuts to the death camera
+            if (showBody != shownThirdPerson) ApplyView(showBody);
             AnimateBody();
             if (cameraPivot == null) return;
+            if (health.IsDead) { DeathCamera(); return; }
 
             Vector3 headLocal = new Vector3(0f, cc.height - 0.15f, 0f);
             if (!thirdPerson) { cameraPivot.localPosition = headLocal; return; }
@@ -85,6 +94,20 @@ namespace OneEngine.HybridAI.Demo
                 float along = Vector3.Dot(head - cameraPivot.position, fwd) + cc.radius + 0.3f;
                 weapon.transform.position = cameraPivot.position + fwd * Mathf.Max(0.1f, along);
             }
+        }
+
+        // Slow pull-back above and behind the body while the death clip plays.
+        void DeathCamera()
+        {
+            Vector3 focus = transform.position + Vector3.up * 0.5f;
+            Vector3 toCam = transform.rotation * new Vector3(1.4f, 3f, -3.8f);
+            float dist = toCam.magnitude;
+            if (Physics.SphereCast(focus, cameraRadius, toCam / dist, out var hit, dist, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                dist = hit.distance;
+            Vector3 wanted = focus + toCam.normalized * dist;
+            float k = 1f - Mathf.Exp(-2.5f * Time.deltaTime);
+            cameraPivot.position = Vector3.Lerp(cameraPivot.position, wanted, k);
+            cameraPivot.rotation = Quaternion.Slerp(cameraPivot.rotation, Quaternion.LookRotation(focus - cameraPivot.position), k * 2f);
         }
 
         void AnimateBody()

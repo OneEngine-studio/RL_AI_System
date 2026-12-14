@@ -23,6 +23,8 @@ namespace OneEngine.HybridAI.Demo
         [SerializeField] float sprintStepRadius = 15f;
         [SerializeField] float stepInterval = 0.5f;
         [SerializeField] float respawnDelay = 3f;
+        [Tooltip("On respawn, bring every enemy back alive at its start point (a fresh round).")]
+        [SerializeField] bool resetEnemiesOnRespawn = true;
 
         [Header("Sounds (optional)")]
         [SerializeField] AudioSource audioSource;
@@ -34,6 +36,7 @@ namespace OneEngine.HybridAI.Demo
         bool crouched;
         Vector3 spawnPosition;
         Quaternion spawnRotation;
+        (AIBrain brain, Vector3 position, Quaternion rotation)[] enemyStarts;
 
         public Vector3 AimPoint => transform.TransformPoint(cc.center);
         public Vector3 Velocity => cc.velocity;
@@ -135,6 +138,13 @@ namespace OneEngine.HybridAI.Demo
             cc.center = new Vector3(0f, h * 0.5f, 0f);
         }
 
+        void Start()
+        {
+            var brains = FindObjectsByType<AIBrain>();
+            enemyStarts = new (AIBrain, Vector3, Quaternion)[brains.Length];
+            for (int i = 0; i < brains.Length; i++) enemyStarts[i] = (brains[i], brains[i].transform.position, brains[i].transform.rotation);
+        }
+
         void OnDied() => Invoke(nameof(Respawn), respawnDelay);
 
         void Respawn()
@@ -144,7 +154,11 @@ namespace OneEngine.HybridAI.Demo
             cc.enabled = true;
             health.ResetHealth();
             if (weapon != null) weapon.Refill();
+            pitch = 0f;
+            if (cameraPivot != null) cameraPivot.localRotation = Quaternion.identity;
             BodyRespawned();
+            if (!resetEnemiesOnRespawn) return;
+            foreach (var e in enemyStarts) if (e.brain != null) e.brain.ResetForEpisode(e.position, e.rotation);
         }
     }
 }

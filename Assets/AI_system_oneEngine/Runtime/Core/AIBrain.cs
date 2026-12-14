@@ -295,6 +295,7 @@ namespace OneEngine.HybridAI
             if (Health is Health h) h.ResetHealth();
             if (Weapon is HitscanWeapon w) w.Refill();
             if (TryGetComponent(out Collider col)) col.enabled = true;
+            if (TryGetComponent(out EnemyAnimator anim)) anim.ResetPose();
             if (Controller is Behaviour body) body.enabled = true;
             if (TryGetComponent(out NavMeshAgent agent))
             {
