@@ -66,7 +66,7 @@ namespace OneEngine.HybridAI
 
         static Transform Primitive(PrimitiveType type, string name, Transform parent, Vector3 localPos, Vector3 scale, Material material)
         {
-            var go = GameObject.CreatePrimitive(type);
+            var go = RuntimePrimitive.Create(type);
             go.name = name;
             Object.DestroyImmediate(go.GetComponent<Collider>()); // the root capsule is the hitbox
             go.transform.SetParent(parent, false);

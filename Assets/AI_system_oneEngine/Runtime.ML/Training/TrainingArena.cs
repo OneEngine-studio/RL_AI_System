@@ -98,7 +98,7 @@ namespace OneEngine.HybridAI.ML.Training
 
         void BuildLevel()
         {
-            var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            var floor = RuntimePrimitive.Create(PrimitiveType.Plane);
             floor.name = "Floor";
             floor.transform.SetParent(transform, false);
             floor.transform.localScale = new Vector3(size / 10f, 1f, size / 10f);
@@ -117,7 +117,7 @@ namespace OneEngine.HybridAI.ML.Training
 
             for (int i = 0; i < coverBlocks; i++)
             {
-                var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                var block = RuntimePrimitive.Create(PrimitiveType.Cube);
                 block.name = "Cover";
                 block.transform.SetParent(transform, false);
                 var obstacle = block.AddComponent<NavMeshObstacle>();
@@ -129,7 +129,7 @@ namespace OneEngine.HybridAI.ML.Training
 
         void Wall(Vector3 localPos, Vector3 scale)
         {
-            var w = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var w = RuntimePrimitive.Create(PrimitiveType.Cube);
             w.name = "Wall";
             w.transform.SetParent(transform, false);
             w.transform.localPosition = localPos;
@@ -150,7 +150,7 @@ namespace OneEngine.HybridAI.ML.Training
             nav.height = 1.8f;
             nav.acceleration = 20f;
             go.AddComponent<Health>();
-            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            var body = RuntimePrimitive.Create(PrimitiveType.Capsule);
             Destroy(body.GetComponent<Collider>());
             body.transform.SetParent(go.transform, false);
             body.transform.localPosition = new Vector3(0f, 0.9f, 0f);

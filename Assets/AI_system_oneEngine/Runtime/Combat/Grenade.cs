@@ -25,7 +25,7 @@ namespace OneEngine.HybridAI
         public static Grenade Spawn(Vector3 from, Vector3 velocity, float fuseSeconds, float damage, float radius,
             GameObject instigator, Material material = null)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            var go = RuntimePrimitive.Create(PrimitiveType.Sphere);
             go.name = "Grenade";
             go.transform.position = from;
             go.transform.localScale = Vector3.one * 0.15f;
