@@ -8077,6 +8077,7 @@ GameObject:
   - component: {fileID: 1069758836}
   - component: {fileID: 1069758838}
   - component: {fileID: 1069758837}
+  - component: {fileID: 1069758839}
   m_Layer: 0
   m_Name: Enemy_Sniper
   m_TagString: Untagged
@@ -8249,6 +8250,25 @@ MonoBehaviour:
   rollCooldown: 6
   rollDistance: 3.5
   rollSeconds: 1.2
+--- !u!114 &1069758839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1069758829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96fccea86aa2aa479c726694e00dab8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OneEngine.HybridAI::OneEngine.HybridAI.LaserSight
+  material: {fileID: 0}
+  color: {r: 3, g: 0.12, b: 0.06, a: 0.85}
+  width: 0.012
+  range: 150
+  blockers:
+    serializedVersion: 2
+    m_Bits: 4294967291
 --- !u!1 &1081516616
 GameObject:
   m_ObjectHideFlags: 0

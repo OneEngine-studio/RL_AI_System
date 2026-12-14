@@ -43,6 +43,7 @@ namespace OneEngine.HybridAI
             root.AddComponent<NavMeshAIController>().Configure(pivot, model != null ? null : body); // a model crouches by animation
             root.AddComponent<AIBrain>().Configure(archetype, pivot);
             if (model != null) root.AddComponent<EnemyAnimator>();
+            if (archetype != null && archetype.LaserSight) root.AddComponent<LaserSight>();
 
             root.SetActive(true);
             return root;

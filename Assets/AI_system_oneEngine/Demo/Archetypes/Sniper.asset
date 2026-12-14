@@ -26,6 +26,7 @@ MonoBehaviour:
   AimErrorDegrees: 1.5
   FireConeDegrees: 2
   LeashRadius: 2
+  LaserSight: 1
   CoverQuery:
     UseCoverNodes: 1
     UseOpenRing: 0

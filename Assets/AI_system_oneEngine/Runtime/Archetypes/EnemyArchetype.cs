@@ -30,6 +30,8 @@ namespace OneEngine.HybridAI
         [Min(0f)] public float FireConeDegrees = 6f;
         [Tooltip("Radius around the tactic's move goal inside which the micro layer strafes freely.")]
         [Min(0.5f)] public float LeashRadius = 2f;
+        [Tooltip("Show a laser from the weapon while the target is in sight (adds a LaserSight; good for snipers).")]
+        public bool LaserSight;
 
         [Header("Positioning (Environment Query)")]
         public PositionQuery CoverQuery = new PositionQuery();
