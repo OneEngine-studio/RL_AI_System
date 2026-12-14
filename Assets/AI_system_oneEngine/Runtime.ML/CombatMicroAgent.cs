@@ -59,6 +59,10 @@ namespace OneEngine.HybridAI.ML
 
         /// <summary>Raised at the start of every episode (after the first Academy reset), e.g. to reset a training arena.</summary>
         public event Action<CombatMicroAgent> EpisodeBegan;
+        /// <summary>Raised after each observation vector is written (newest frame in <see cref="Observations"/>), e.g. for a network view.</summary>
+        public event Action<CombatMicroAgent> ObservationsCollected;
+        /// <summary>The newest observation frame (not stacked). Valid until the next decision.</summary>
+        public System.Collections.Generic.IReadOnlyList<float> Observations => obs;
 
         /// <summary>Adds and configures BehaviorParameters + agent on an enemy that already has an AIBrain.</summary>
         public static CombatMicroAgent AddTo(GameObject go, string behaviorName = DefaultBehaviorName, ModelAsset model = null,
@@ -179,6 +183,7 @@ namespace OneEngine.HybridAI.ML
             if (hasCtx) WriteObservations();
             else Array.Clear(obs, 0, obs.Length);
             for (int i = 0; i < obs.Length; i++) sensor.AddObservation(obs[i]);
+            ObservationsCollected?.Invoke(this);
         }
 
         void WriteObservations()

@@ -24,6 +24,10 @@ namespace OneEngine.HybridAI.Demo
         [SerializeField] float stepInterval = 0.5f;
         [SerializeField] float respawnDelay = 3f;
 
+        [Header("Sounds (optional)")]
+        [SerializeField] AudioSource audioSource;
+        [SerializeField] AudioClip footstepClip, hurtClip;
+
         CharacterController cc;
         Health health;
         float pitch, verticalSpeed, nextStepTime;
@@ -103,6 +107,7 @@ namespace OneEngine.HybridAI.Demo
             if (cc.isGrounded && planar > 0.5f && !crouched && Time.time >= nextStepTime) // crouch-walking is silent
             {
                 nextStepTime = Time.time + stepInterval;
+                if (audioSource != null && footstepClip != null) audioSource.PlayOneShot(footstepClip, sprinting ? 0.5f : 0.3f);
                 Emitted?.Invoke(new Stimulus
                 {
                     Type = StimulusType.Footstep, Position = transform.position, Source = gameObject,

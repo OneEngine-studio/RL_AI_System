@@ -16,6 +16,7 @@ namespace OneEngine.HybridAI.Demo
         void OnHudDamaged(DamageInfo info)
         {
             lastHitTime = Time.time;
+            if (audioSource != null && hurtClip != null) audioSource.PlayOneShot(hurtClip, 0.7f);
             lastHitFrom = -info.Direction; // from us back toward whatever hit us
             if (health.IsDead) diedTime = Time.time;
         }
