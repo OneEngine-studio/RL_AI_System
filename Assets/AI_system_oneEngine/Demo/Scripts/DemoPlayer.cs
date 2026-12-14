@@ -82,7 +82,8 @@ namespace OneEngine.HybridAI.Demo
 
         void Update()
         {
-            if (DemoInput.Pressed(KeyCode.Escape)) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+            if (GameMenu.IsOpen) return;
+            if (GameMenu.Instance == null && DemoInput.Pressed(KeyCode.Escape)) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             if (DemoInput.Click && Cursor.lockState != CursorLockMode.Locked && !SandboxSpawner.IsOverPanel(DemoInput.MousePosition)) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; return; }
             if (health.IsDead) return;
 

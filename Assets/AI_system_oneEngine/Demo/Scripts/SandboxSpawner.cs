@@ -30,6 +30,7 @@ namespace OneEngine.HybridAI.Demo
 
         void Update()
         {
+            if (GameMenu.IsOpen) return;
             for (int i = 0; i < archetypes.Length && i < 4; i++)
                 if (DemoInput.Pressed(KeyCode.Alpha1 + i)) Spawn(i);
             if (DemoInput.Pressed(KeyCode.K)) Clear();

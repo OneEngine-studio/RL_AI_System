@@ -44,3 +44,6 @@ crashlytics-build.properties
 # staging area for downloaded packs; only extracted clips ship (Demo/Art/Animations)
 /Assets/_Downloads/
 /Assets/_Downloads.meta
+
+# Player builds
+/Builds/

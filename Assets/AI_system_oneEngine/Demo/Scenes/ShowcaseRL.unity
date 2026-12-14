@@ -1211,6 +1211,7 @@ MonoBehaviour:
   useModelOnAllEnemies: 1
   showNetwork: 1
   showLog: 1
+  lineMaterial: {fileID: 2100000, guid: 0b4072c3321b24b4383be56594d11b20, type: 2}
 --- !u!4 &154993571
 Transform:
   m_ObjectHideFlags: 0
@@ -7128,6 +7129,53 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 842547035}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &856498827
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 856498829}
+  - component: {fileID: 856498828}
+  m_Layer: 0
+  m_Name: Game Menu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &856498828
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 856498827}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00284d0dff442e04d9f2b0b516ec5dfa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OneEngine.HybridAI.Demo::OneEngine.HybridAI.Demo.GameMenu
+  title: TACTICA
+  subtitle: Hybrid enemy AI with a reinforcement-learning combat brain
+  showStartMenu: 1
+--- !u!4 &856498829
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 856498827}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &857580185
 GameObject:
   m_ObjectHideFlags: 0
@@ -13478,3 +13526,4 @@ SceneRoots:
   - {fileID: 211648385}
   - {fileID: 245928363}
   - {fileID: 563311481}
+  - {fileID: 856498829}

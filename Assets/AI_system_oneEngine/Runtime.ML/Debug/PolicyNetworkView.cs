@@ -25,6 +25,8 @@ namespace OneEngine.HybridAI.ML
         [Tooltip("Add the RL agent with this model to every enemy that has none.")]
         [SerializeField] bool useModelOnAllEnemies = true;
         [SerializeField] bool showNetwork = true, showLog = true;
+        [Tooltip("Unlit vertex-colour material for the lines (e.g. shader Hidden/Internal-Colored). Assign it so player builds include the shader.")]
+        [SerializeField] Material lineMaterial;
 
         static readonly string[] OutputNames =
             { "move X", "move Z", "lead", "aim yaw", "aim pitch", "no fire", "tap", "burst", "stand", "crouch", "no reload", "reload" };
@@ -224,7 +226,7 @@ namespace OneEngine.HybridAI.ML
             for (int k = 0; k < 3; k++) vOut[5 + k] = fire[k];
             for (int k = 0; k < 2; k++) { vOut[8 + k] = crouch[k]; vOut[10 + k] = reload[k]; }
 
-            BeginGL();
+            if (!BeginGL()) return;
             GL.Begin(GL.LINES);
             // input -> hidden 1 (contribution = weight x normalised input)
             float c1 = 1e-6f, c2 = 1e-6f, c3 = 1e-6f;
@@ -306,7 +308,7 @@ namespace OneEngine.HybridAI.ML
 
         void Box(Rect r)
         {
-            BeginGL();
+            if (!BeginGL()) return;
             GL.Begin(GL.QUADS);
             GL.Color(new Color(0.08f, 0.08f, 0.09f, 0.82f));
             GL.Vertex3(r.xMin, r.yMin, 0f); GL.Vertex3(r.xMax, r.yMin, 0f); GL.Vertex3(r.xMax, r.yMax, 0f); GL.Vertex3(r.xMin, r.yMax, 0f);
@@ -314,12 +316,13 @@ namespace OneEngine.HybridAI.ML
             GL.PopMatrix();
         }
 
-        void BeginGL()
+        bool BeginGL()
         {
             if (lineMat == null)
             {
-                // Built-in unlit vertex-colour shader (shortcut: if a player build draws nothing, add it to Always Included Shaders)
-                lineMat = new Material(Shader.Find("Hidden/Internal-Colored")) { hideFlags = HideFlags.HideAndDontSave };
+                var shader = lineMaterial != null ? lineMaterial.shader : Shader.Find("Hidden/Internal-Colored");
+                if (shader == null) { showNetwork = showLog = false; Debug.LogWarning("PolicyNetworkView: assign Line Material (shader missing in this build)."); return false; }
+                lineMat = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
                 lineMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
                 lineMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
                 lineMat.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
@@ -329,6 +332,7 @@ namespace OneEngine.HybridAI.ML
             lineMat.SetPass(0);
             GL.PushMatrix();
             GL.LoadPixelMatrix(0f, Screen.width, Screen.height, 0f); // GUI coordinates: y down
+            return true;
         }
     }
 }
