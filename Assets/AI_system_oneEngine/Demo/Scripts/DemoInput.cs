@@ -18,6 +18,7 @@ namespace OneEngine.HybridAI.Demo
         public static bool Jump => K != null && K.spaceKey.wasPressedThisFrame;
         public static bool Fire => Mouse.current != null && Mouse.current.leftButton.isPressed;
         public static bool Click => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+        public static Vector2 MousePosition => Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
         public static bool Pressed(KeyCode key) => K != null && key switch
         {
             KeyCode.R => K.rKey.wasPressedThisFrame,
@@ -39,6 +40,7 @@ namespace OneEngine.HybridAI.Demo
         public static bool Jump => Input.GetKeyDown(KeyCode.Space);
         public static bool Fire => Input.GetMouseButton(0);
         public static bool Click => Input.GetMouseButtonDown(0);
+        public static Vector2 MousePosition => Input.mousePosition;
         public static bool Pressed(KeyCode key) => Input.GetKeyDown(key);
 #endif
     }
